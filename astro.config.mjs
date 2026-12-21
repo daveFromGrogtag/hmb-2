@@ -6,5 +6,5 @@ export default defineConfig({
   integrations: [react()],
   // For project GitHub Pages, set these in .env.production or edit directly:
   site: 'https://daveFromGrogtag.github.io',
-  base: '/hmb-2',
+  base: '/hmb-2/',
 });
