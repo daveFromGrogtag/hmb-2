@@ -1,0 +1,31 @@
+---
+import '../styles/global.css';
+import { THEME_STORAGE_KEY } from '../lib/theme';
+
+const { title = 'Print Job Manager', forceLightTheme = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    {!forceLightTheme && (
+      <script define:vars={{ THEME_STORAGE_KEY }}>
+        try {
+          if (localStorage.getItem(THEME_STORAGE_KEY) === 'dark') {
+            document.documentElement.dataset.theme = 'dark';
+          }
+        } catch {
+          // Use the light theme when browser storage is unavailable.
+        }
+      </script>
+    )}
+  </head>
+
+  <body>
+    <slot />
+  </body>
+</html>

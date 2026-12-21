@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CustomerDetail from '../../../components/CustomerDetail.jsx';
+---
+
+<BaseLayout title="Customer Details">
+  <CustomerDetail client:only="react" />
+</BaseLayout>

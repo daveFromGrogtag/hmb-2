@@ -1,0 +1,4 @@
+type,name,description,quantity,costPer,hours,hourlyCost,totalCost,taxable,width,height,bleed,status,proof,sku,location,notes,shopNotes
+print,Promotional postcards,"Full color, double-sided",250,0.28,,,,yes,6,4,0.125,open,PDF Proof,,,Proof before printing,
+fulfillment,Stocked envelopes,Pull and pack envelopes,100,0.20,,,,yes,,,,,,ENV-001,Bin A3,,
+service,Artwork setup,Prepare customer artwork,,,1.5,75,,no,,,,,,,,,

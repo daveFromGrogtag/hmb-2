@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PrintOrder from '../../../components/PrintOrder.jsx';
+---
+<BaseLayout title="Settings" forceLightTheme>
+    <PrintOrder client:only="react" />
+</BaseLayout>

@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import OpenLineItemList from '../../../components/OpenLineItemList.jsx';
+---
+
+<BaseLayout title="Orders by Line Item">
+  <OpenLineItemList client:only="react" />
+</BaseLayout>

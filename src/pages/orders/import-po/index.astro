@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PurchaseOrderImport from '../../../components/PurchaseOrderImport.jsx';
+---
+<BaseLayout title="Import Purchase Orders">
+  <PurchaseOrderImport client:only="react" />
+</BaseLayout>
