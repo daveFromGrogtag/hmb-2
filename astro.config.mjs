@@ -5,6 +5,6 @@ export default defineConfig({
   output: 'static',
   integrations: [react()],
   // For project GitHub Pages, set these in .env.production or edit directly:
-  // site: 'https://daveFromGrogtag.github.io',
-  // base: '/print-job-manager',
+  site: 'https://daveFromGrogtag.github.io',
+  base: '/print-job-manager',
 });
