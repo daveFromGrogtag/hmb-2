@@ -22,6 +22,7 @@ export default function Nav() {
       <div className="sidebar-title"><span className="hmb">HMB</span><br/>Print Order Manager</div>
       <div className="sidebar-links">
         <a href={base}>Orders</a>
+        <a href={`${base}orders/calendar/`}>Order Calendar</a>
         <a href={`${base}orders/new/`}>New Order</a>
         <a href={`${base}orders/line-items/`}>Orders by Line Item</a>
         <a href={`${base}orders/import-po/`}>TS Import</a>

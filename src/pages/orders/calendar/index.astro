@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import OrderCalendar from '../../../components/OrderCalendar.jsx';
+import '../../../styles/orderCalendar.css';
+---
+
+<BaseLayout title="Order Calendar">
+  <OrderCalendar client:only="react" />
+</BaseLayout>

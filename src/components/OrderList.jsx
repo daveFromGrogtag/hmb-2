@@ -74,7 +74,12 @@ export default function OrderList() {
     });
   }, [orders, filter, statusFilter, sort]);
 
-  return <Layout><div className="page-heading"><div><h1>Orders</h1><p>{shown.length} shown / {orders.length} total</p></div><a className="button" href={`${base}orders/new/`}>New Order</a></div>
+  return <Layout><div className="page-heading"><div><h1>Orders</h1><p>{shown.length} shown / {orders.length} total</p></div>
+    <div className="actions">
+      <a className="button secondary" href={`${base}orders/calendar/`}>Calendar</a>
+      <a className="button" href={`${base}orders/new/`}>New Order</a>
+    </div>
+  </div>
     <div className="toolbar">
       <input placeholder="Filter orders…" value={filter} onChange={event => setFilter(event.target.value)} />
       <select aria-label="Filter by status" value={statusFilter} onChange={event => setStatusFilter(event.target.value)}>
