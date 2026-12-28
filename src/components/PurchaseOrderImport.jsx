@@ -152,7 +152,10 @@ export default function PurchaseOrderImport() {
                     <input type="checkbox" checked={selected.has(po.key) && !duplicate} disabled={duplicate || saving} onChange={() => toggle(po.key)} />
                     <span>PO {po.poNumber}</span>
                   </label>
-                  <span className="status">{po.sourceName}{po.pageNumber > 1 ? ` · page ${po.pageNumber}` : ''}</span>
+                  <span className="status">
+                    {po.sourceName} · {po.endPageNumber > po.pageNumber
+                      ? `pages ${po.pageNumber}–${po.endPageNumber}` : `page ${po.pageNumber}`}
+                  </span>
                 </div>
                 {duplicate && <p className="error" role="status">This PO already exists and will not be imported again.</p>}
                 <dl className="po-facts">
@@ -165,16 +168,17 @@ export default function PurchaseOrderImport() {
                 </dl>
                 <div className="table-wrap">
                   <table>
-                    <thead><tr><th>Item</th><th>Description</th><th>Quantity</th><th>Each</th><th>Extended</th></tr></thead>
+                    <thead><tr><th>Item</th><th>Description</th><th>Item notes</th><th>Quantity</th><th>Each</th><th>Extended</th></tr></thead>
                     <tbody>
                       {po.items.map((item, index) => (
                         <tr key={`${item.name}:${index}`}>
-                          <td>{item.name}</td><td>{item.description || '—'}</td><td>{item.quantity}</td>
+                          <td>{item.name}</td><td>{item.description || '—'}</td>
+                          <td className="pre-wrap">{item.notes || '—'}</td><td>{item.quantity}</td>
                           <td>{money(item.costPer)}</td><td>{money(item.totalCost)}</td>
                         </tr>
                       ))}
                     </tbody>
-                    <tfoot><tr><th colSpan="4">PO total</th><th>{money(po.sourceTotal)}</th></tr></tfoot>
+                    <tfoot><tr><th colSpan="5">PO total</th><th>{money(po.sourceTotal)}</th></tr></tfoot>
                   </table>
                 </div>
               </section>
