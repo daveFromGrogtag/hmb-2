@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
+import { purchaseOrderBilling } from '../lib/customerAddress';
 import { createOrderWithLineItems, subscribeCustomers, subscribeOrders } from '../lib/data';
 import { money } from '../lib/money';
 import { MAX_PO_PDF_FILES, readPurchaseOrderPdf } from '../lib/poPdf';
 
 const base = import.meta.env.BASE_URL;
-const normalizeName = value => String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 function addressText(address) {
   const locality = [address.city, [address.state, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
@@ -14,7 +14,8 @@ function addressText(address) {
 
 export default function PurchaseOrderImport() {
   const [existingOrders, setExistingOrders] = useState([]);
-  const [customers, setCustomers] = useState([]);
+  const [customers, setCustomers] = useState(null);
+  const [customerError, setCustomerError] = useState(false);
   const [preview, setPreview] = useState([]);
   const [selected, setSelected] = useState(new Set());
   const [reading, setReading] = useState(false);
@@ -24,10 +25,11 @@ export default function PurchaseOrderImport() {
 
   useEffect(() => {
     const stopOrders = subscribeOrders(setExistingOrders, () => {});
-    const stopCustomers = subscribeCustomers(setCustomers);
+    const stopCustomers = subscribeCustomers(setCustomers, () => setCustomerError(true));
     return () => { stopOrders(); stopCustomers(); };
   }, []);
 
+  const billTo = customers && !customerError ? purchaseOrderBilling(customers) : null;
   const existingPoNumbers = useMemo(
     () => new Set(existingOrders.map(order => String(order.clientReference1 || '').trim()).filter(Boolean)),
     [existingOrders],
@@ -77,15 +79,13 @@ export default function PurchaseOrderImport() {
   }
 
   async function createOrders() {
-    if (!importable.length || saving) return;
+    if (!billTo || !importable.length || saving) return;
     setSaving(true);
     setError('');
     const created = [];
     try {
       for (const po of importable) {
-        const companyName = normalizeName(po.order.shipping.company);
-        const customer = customers.find(entry => normalizeName(entry.name || entry.address?.company) === companyName);
-        const order = { ...po.order, customerId: customer?.id || '' };
+        const order = { ...po.order, ...billTo };
         const result = await createOrderWithLineItems(order, po.items);
         created.push({ ...result, poNumber: po.poNumber });
         setResults([...created]);
@@ -110,6 +110,17 @@ export default function PurchaseOrderImport() {
 
       <section className="card po-upload">
         <h2>Choose PDFs</h2>
+        {customerError ? (
+          <p className="error" role="alert">Unable to load the TECHSTYLES customer. Reload the page to try again.</p>
+        ) : !customers ? (
+          <p role="status">Loading TECHSTYLES billing details…</p>
+        ) : !billTo ? (
+          <p className="error" role="alert">
+            To create orders, make sure there is exactly one TECHSTYLES profile in <a href={`${base}customers/`}>Customers</a>.
+          </p>
+        ) : (
+          <p>All imported POs bill to <strong>{billTo.billing.company}</strong> and ship to the address on each PO.</p>
+        )}
         <p className="block">You can select one PDF, a multi-page PDF, or up to {MAX_PO_PDF_FILES} PDF files. Nothing is saved until you select Create Orders.</p>
         <label>
           Purchase-order PDF files
@@ -139,7 +150,7 @@ export default function PurchaseOrderImport() {
               <h2>Review</h2>
               <p className="block">{importable.length} of {preview.length} purchase order{preview.length === 1 ? '' : 's'} selected</p>
             </div>
-            <button type="button" onClick={createOrders} disabled={!importable.length || saving}>
+            <button type="button" onClick={createOrders} disabled={!billTo || !importable.length || saving}>
               {saving ? 'Creating Orders…' : `Create ${importable.length} Order${importable.length === 1 ? '' : 's'}`}
             </button>
           </div>
@@ -163,6 +174,7 @@ export default function PurchaseOrderImport() {
                   <div><dt>PO date</dt><dd>{po.poDate || '—'}</dd></div>
                   <div><dt>Due</dt><dd>{po.order.dueDate || '—'}</dd></div>
                   <div><dt>Ship via</dt><dd>{po.order.shippingMethod || '—'}</dd></div>
+                  <div className="wide"><dt>Bill to</dt><dd>{billTo ? addressText(billTo.billing) : 'TECHSTYLES'}</dd></div>
                   <div className="wide"><dt>Ship to</dt><dd>{addressText(po.order.shipping)}</dd></div>
                   {po.order.notes && <div className="wide"><dt>Notes</dt><dd className="pre-wrap">{po.order.notes}</dd></div>}
                 </dl>

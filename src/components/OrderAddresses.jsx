@@ -2,17 +2,7 @@ import React, { useId, useState } from 'react';
 import AddressFields from './AddressFields';
 import EditorDialog from './EditorDialog';
 import { EMPTY_ADDRESS } from '../lib/constants';
-
-function addressFromCustomer(customer) {
-  return {
-    ...EMPTY_ADDRESS,
-    ...customer.address,
-    company: customer.name || customer.address?.company || '',
-    contact: customer.contact || customer.address?.contact || '',
-    email: customer.email || customer.address?.email || '',
-    phone: customer.phone || customer.address?.phone || '',
-  };
-}
+import { addressFromCustomer } from '../lib/customerAddress';
 
 function CustomerPicker({ customers, value = '', onChoose }) {
   return (

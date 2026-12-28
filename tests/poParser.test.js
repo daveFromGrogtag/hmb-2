@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { parsePurchaseOrderPage, parsePurchaseOrderPages } from '../src/lib/poParser.js';
+import { purchaseOrderBilling } from '../src/lib/customerAddress.js';
 
 // PDF.js gives each text fragment its own position, even on the same line.
 function row(y, cells) {
@@ -28,6 +29,30 @@ function page(po, number, ...lines) {
 
 const product = y => row(y, { 22: 'S3X5', 256: 100, 475: 100, 514: '0.64', 570: '64.00' });
 const footer = (quantity, total) => row(100, { 22: 'Additional Notes:', 428: 'Total', 467: quantity, 566: total });
+
+test('imported orders bill TECHSTYLES even when the ship-to company is a saved customer', () => {
+  const recipient = { id: 'store', name: 'Example Co.' };
+  const payer = {
+    id: 'payer', name: 'TECHSTYLES', contact: 'Accounts Payable',
+    address: { address1: '100 Billing St', city: 'Oakland', email: 'billing@example.com' },
+  };
+  const po = parsePurchaseOrderPage(page('120', 1, product(501), footer(100, '64.00')), 'example.pdf', 1);
+  const order = { ...po.order, ...purchaseOrderBilling([recipient, payer]) };
+  assert.equal(order.customerId, payer.id);
+  assert.equal(order.billing.company, payer.name);
+  assert.equal(order.billing.contact, payer.contact);
+  assert.equal(order.billing.address1, payer.address.address1);
+  assert.equal(order.billing.email, payer.address.email);
+  assert.equal(order.shipping.company, recipient.name);
+  assert.equal(order.shipping.address1, '');
+});
+
+test('PO billing requires a unique TECHSTYLES customer', () => {
+  const payer = { id: 'payer', name: 'Techstyles' };
+  assert.equal(purchaseOrderBilling([payer]).customerId, payer.id);
+  assert.equal(purchaseOrderBilling([{ id: 'store', name: 'Techstyles Outlet' }]), null);
+  assert.equal(purchaseOrderBilling([payer, { id: 'other', name: 'TECHSTYLES' }]), null);
+});
 
 test('joins item notes across pages and uses the final totals even on a page without items', () => {
   const pages = [

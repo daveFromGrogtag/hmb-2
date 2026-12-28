@@ -179,8 +179,7 @@ function buildOrder(pages, sourceName) {
     status: 'open',
     clientReference1: poNumber,
     clientReference2: salesOrder,
-    billing: { ...shipping },
-    shipping: { ...shipping },
+    shipping,
     shippingMethod,
     shippingCost: 0,
     trackingNumber: '',
@@ -191,7 +190,6 @@ function buildOrder(pages, sourceName) {
     taxRate: 0,
     markupPct: 0,
     discountPct: 0,
-    customerId: '',
   };
   return {
     key: `${sourceName}:${pageNumber}:${poNumber}`,
