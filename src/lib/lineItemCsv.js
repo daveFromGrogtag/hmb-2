@@ -1,11 +1,11 @@
 import Papa from 'papaparse';
-import { LINE_ITEM_TYPES, MAX_CSV_LINE_ITEMS, PRINT_JOB_STATUSES, PROOF_TYPES } from './constants.js';
+import { LINE_ITEM_STATUSES, LINE_ITEM_TYPES, MAX_CSV_LINE_ITEMS, PROOF_TYPES } from './constants.js';
 import { LINE_ITEM_DEFAULTS } from './lineItemDefaults.js';
 import { roundMoney } from './money.js';
 
-const commonColumns = ['type', 'name', 'description', 'taxable', 'totalCost'];
+const commonColumns = ['type', 'name', 'description', 'status', 'taxable', 'totalCost'];
 const typeColumns = {
-  print: ['quantity', 'costPer', 'width', 'height', 'bleed', 'status', 'proof', 'notes', 'shopNotes'],
+  print: ['quantity', 'costPer', 'width', 'height', 'bleed', 'proof', 'notes', 'shopNotes'],
   fulfillment: ['quantity', 'costPer', 'sku', 'location'],
   service: ['hours', 'hourlyCost'],
 };
@@ -52,6 +52,7 @@ function makeItem(row) {
     ...LINE_ITEM_DEFAULTS[type],
     name: row.name,
     description: row.description || '',
+    status: choiceField(row, 'status', LINE_ITEM_STATUSES, LINE_ITEM_DEFAULTS[type].status),
     taxable: taxableField(row.taxable),
   };
   const service = type === 'service';
@@ -81,7 +82,6 @@ function makeItem(row) {
     item.width = numberField(row, 'width', { min: 0 }) ?? item.width;
     item.height = numberField(row, 'height', { min: 0 }) ?? item.height;
     item.bleed = numberField(row, 'bleed', { min: 0 }) ?? item.bleed;
-    item.status = choiceField(row, 'status', PRINT_JOB_STATUSES, item.status);
     item.proof = choiceField(row, 'proof', PROOF_TYPES, item.proof);
     item.notes = row.notes || '';
     item.shopNotes = row.shopNotes || '';

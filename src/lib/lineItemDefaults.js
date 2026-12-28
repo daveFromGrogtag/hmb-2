@@ -6,11 +6,11 @@ export const LINE_ITEM_DEFAULTS = {
     finishingTagIds: [], customFinishingTags: [], taxable: true, costPer: 0, totalCost: 0,
   },
   fulfillment: {
-    type: 'fulfillment', name: '', description: '', sku: '', quantity: 1,
+    type: 'fulfillment', name: '', description: '', status: 'open', sku: '', quantity: 1,
     costPer: 0, totalCost: 0, location: '', taxable: true,
   },
   service: {
-    type: 'service', name: '', description: '', hourlyCost: 0, hours: 1,
+    type: 'service', name: '', description: '', status: 'open', hourlyCost: 0, hours: 1,
     costPer: 0, totalCost: 0, taxable: true,
   },
 };

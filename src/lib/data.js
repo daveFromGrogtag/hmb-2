@@ -207,11 +207,15 @@ export async function getOrderLineItemCount(orderId) {
 
 export function subscribeLineItems(orderId, callback, onError, options = {}) {
   return authSnapshot(() => onSnapshot(orderLineItems(orderId), options, snap => {
-    callback(snap.docs.map(d => ({ ...d.data(), id: d.id })), snap.metadata);
+    callback(snap.docs.map(d => {
+      const item = d.data();
+      // Older fulfillment and service items have no saved status.
+      return { ...item, id: d.id, status: item.status || 'open' };
+    }), snap.metadata);
   }, onError));
 }
 
-export function subscribeOrdersWithLineItems(callback, onError) {
+export function subscribeOrdersWithLineItems(callback, onError, includeOrder = () => true) {
   const subscriptions = new Map();
   const pending = new Set();
   let orders = [];
@@ -225,7 +229,7 @@ export function subscribeOrdersWithLineItems(callback, onError) {
   }
 
   const stopOrders = subscribeOrders(nextOrders => {
-    orders = nextOrders;
+    orders = nextOrders.filter(includeOrder);
     const orderIds = new Set(orders.map(order => order.id));
     for (const [id, subscription] of subscriptions) {
       if (orderIds.has(id)) continue;

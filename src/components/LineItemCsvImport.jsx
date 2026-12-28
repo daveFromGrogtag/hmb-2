@@ -71,12 +71,13 @@ export default function LineItemCsvImport({ onImport, onCancel }) {
             <p role="status">{preview.name} · {preview.items.length} ready to import</p>
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Name</th><th>Type</th><th>Qty / Hours</th><th>Total</th></tr></thead>
+                <thead><tr><th>Name</th><th>Type</th><th>Status</th><th>Qty / Hours</th><th>Total</th></tr></thead>
                 <tbody>
                   {preview.items.slice(0, previewLimit).map((item, index) => (
                     <tr key={index}>
                       <td>{item.name}</td>
                       <td>{item.type}</td>
+                      <td>{item.status}</td>
                       <td>{item.type === 'service' ? `${item.hours} hr` : item.quantity}</td>
                       <td>{money(item.totalCost)}</td>
                     </tr>

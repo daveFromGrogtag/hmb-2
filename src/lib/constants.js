@@ -6,7 +6,7 @@ export const ORDER_STATUSES = [
 export const OPEN_ORDER_STATUSES = new Set(['open', 'pending', 'out on proof', 'prepress', 'production']);
 export const OPEN_LINE_ITEM_STATUSES = new Set(['open', 'in production']);
 
-export const PRINT_JOB_STATUSES = ['open', 'in production', 'shipped', 'closed', 'cancelled'];
+export const LINE_ITEM_STATUSES = ['open', 'in production', 'shipped', 'closed', 'cancelled'];
 export const LINE_ITEM_TYPES = ['print', 'fulfillment', 'service'];
 export const MAX_CSV_LINE_ITEMS = 499;
 export const SQUARE_INCHES_PER_SQUARE_FOOT = 144;

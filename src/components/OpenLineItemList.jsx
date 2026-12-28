@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import LineItemThumbnail from './LineItemThumbnail';
-import { OPEN_LINE_ITEM_STATUSES, OPEN_ORDER_STATUSES } from '../lib/constants';
+import { OPEN_LINE_ITEM_STATUSES } from '../lib/constants';
 import { subscribeOrdersWithLineItems } from '../lib/data';
 
 const base = import.meta.env.BASE_URL;
+const excludedOrderStatuses = new Set(['shipped', 'cancelled', 'closed']);
 
 export default function OpenLineItemList() {
   return <Layout><OpenLineItems /></Layout>;
@@ -14,11 +15,15 @@ function OpenLineItems() {
   const [groups, setGroups] = useState(null);
   const [loadError, setLoadError] = useState(false);
 
-  useEffect(() => subscribeOrdersWithLineItems(setGroups, () => setLoadError(true)), []);
+  useEffect(() => subscribeOrdersWithLineItems(
+    setGroups,
+    () => setLoadError(true),
+    order => !excludedOrderStatuses.has(order.status),
+  ), []);
 
   const rows = (groups ?? []).flatMap(({ order, items }) => (
     items
-      .filter(item => item.status ? OPEN_LINE_ITEM_STATUSES.has(item.status) : OPEN_ORDER_STATUSES.has(order.status))
+      .filter(item => OPEN_LINE_ITEM_STATUSES.has(item.status))
       .map(item => ({ order, item }))
   )).sort((a, b) => (
     (a.order.dueDate || '9999').localeCompare(b.order.dueDate || '9999')
@@ -57,7 +62,7 @@ function OpenLineItems() {
                     </div>
                   </td>
                   <td>{item.type}</td>
-                  <td>{item.status ? <span className="status">{item.status}</span> : '—'}</td>
+                  <td><span className="status">{item.status}</span></td>
                   <td>{item.type === 'service' && item.hours != null ? `${item.hours} hr` : item.quantity ?? '—'}</td>
                   <td><a href={`${base}orders/edit/?id=${encodeURIComponent(order.id)}`}>#{order.orderNumber}</a></td>
                   <td>{order.status || '—'}</td>
