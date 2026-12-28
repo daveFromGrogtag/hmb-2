@@ -122,7 +122,7 @@ export default function CositasImport() {
     <Layout>
       <div className="page-heading">
         <div>
-          <h1>Cositas</h1>
+          <h1>Cositas Import</h1>
           <p>Import Shopify packing slips as print orders for Cosita.</p>
         </div>
       </div>

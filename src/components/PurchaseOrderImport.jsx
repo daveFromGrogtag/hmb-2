@@ -103,7 +103,7 @@ export default function PurchaseOrderImport() {
     <Layout>
       <div className="page-heading">
         <div>
-          <h1>Import Purchase Orders</h1>
+          <h1>TS Import</h1>
           <p>Upload purchase-order PDFs, review the extracted data, then create an order and its line items for each PO.</p>
         </div>
       </div>
