@@ -13,10 +13,19 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 - Square-inch/time estimator with global shop labor rate
 - Customer address book / autofill
 - Order filtering/sorting
+- Printable group invoices and CSV downloads for a customer's shipped orders
 - Edit, duplicate, and delete line items and orders
 - Print-ready one-job-per-page job tickets plus packing slip/signature box
 - Firestore security rules
 - GitHub Pages Actions deployment workflow
+
+## Group invoices
+
+Open **Group Invoice** from the sidebar or a customer profile. All shipped orders linked to that customer start checked. Uncheck any orders to leave them for later. The preview and CSV calculate tax, markup, discount and shipping separately for each order.
+
+Use **Print invoice** to print or save a PDF, or **Download CSV** for itemized rows, order totals and the invoice total. After invoicing, choose **Mark selected as closed** and confirm. If any selected order has changed since loading, the entire close action stops. Refresh orders and review the selection again.
+
+The completed invoice remains available on the page until you refresh, change customers or leave. Save a copy for your records. Only the order status changes are stored in Firestore.
 
 ## Firebase setup
 

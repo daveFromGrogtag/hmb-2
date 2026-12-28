@@ -43,6 +43,7 @@ function CustomerProfile({ customerId }) {
               <h1>{customer.name}</h1>
               <p>{[customer.contact, customer.email, customer.phone].filter(Boolean).join(' · ')}</p>
             </div>
+            <a className="button" href={`${base}invoices/?customerId=${encodeURIComponent(customerId)}`}>Group Invoice</a>
           </div>
           <CustomerAddress address={customer.address} />
           <div className="customer-activity">

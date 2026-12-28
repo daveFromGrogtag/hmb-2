@@ -63,6 +63,40 @@ export function subscribeCustomerOrders(customerId, callback, onError) {
   }, onError));
 }
 
+// Keep a fixed set of orders while the user reviews, prints and closes the invoice.
+export async function getShippedOrdersForInvoice(customerId) {
+  const orders = await getDocsFromServer(query(collections.orders,
+    where('customerId', '==', customerId), where('status', '==', 'shipped')));
+  const groups = await Promise.all(orders.docs.map(async snapshot => {
+    const order = { ...snapshot.data(), id: snapshot.id };
+    const lines = await getDocsFromServer(orderLineItems(order.id));
+    const items = lines.docs.map(line => {
+      const { thumbnail, ...item } = line.data();
+      return { ...item, id: line.id };
+    });
+    return { order, items, totals: calculateOrderTotals(order, items) };
+  }));
+  return groups.sort((a, b) => a.order.orderNumber - b.order.orderNumber);
+}
+
+export async function closeInvoicedOrders(customerId, orders) {
+  if (!customerId || !orders.length) throw new Error('Select orders to close.');
+  return runTransaction(db, async transaction => {
+    const snapshots = await Promise.all(orders.map(order => transaction.get(doc(collections.orders, order.id))));
+    snapshots.forEach((snapshot, index) => {
+      const current = snapshot.data();
+      const order = orders[index];
+      if (current?.customerId !== customerId || current.status !== 'shipped' ||
+          !current.updatedAt?.isEqual(order.updatedAt)) {
+        throw new Error(`Order #${order.orderNumber} changed. Refresh and review the invoice before closing.`);
+      }
+    });
+    for (const snapshot of snapshots) {
+      transaction.update(snapshot.ref, { status: 'closed', updatedAt: serverTimestamp() });
+    }
+  });
+}
+
 export function subscribeCustomerNotes(customerId, callback, onError) {
   const notes = collection(db, 'customers', customerId, 'notes');
   return authSnapshot(() => onSnapshot(query(notes, orderBy('createdAt', 'desc')), snap => {
@@ -252,7 +286,11 @@ export async function addLineItems(orderId, items) {
 }
 
 export async function saveLineItem(orderId, itemId, item) {
-  await updateDoc(doc(db, 'orders', orderId, 'lineItems', itemId), { ...item, updatedAt: serverTimestamp() });
+  // Advance the invoice version even when an edit leaves the order total unchanged.
+  const batch = writeBatch(db);
+  batch.update(doc(orderLineItems(orderId), itemId), { ...item, updatedAt: serverTimestamp() });
+  batch.update(doc(collections.orders, orderId), { updatedAt: serverTimestamp() });
+  await batch.commit();
 }
 
 export async function removeLineItem(orderId, itemId) {

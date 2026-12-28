@@ -25,6 +25,7 @@ export default function Nav() {
         <a href={`${base}orders/line-items/`}>Orders by Line Item</a>
         <a href={`${base}orders/new/`}>New Order</a>
         <a href={`${base}orders/import-po/`}>Import Purchase Orders</a>
+        <a href={`${base}invoices/`}>Group Invoice</a>
         <a href={`${base}cositas/`}>Cositas</a>
         <a href={`${base}customers/`}>Customers</a>
         <a href={`${base}settings/`}>Production Setup</a>

@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GroupInvoice from '../../components/GroupInvoice.jsx';
+import '../../styles/invoice.css';
+---
+
+<BaseLayout title="Group Invoice">
+  <GroupInvoice client:only="react" />
+</BaseLayout>
