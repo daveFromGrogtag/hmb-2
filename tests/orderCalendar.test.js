@@ -1,12 +1,28 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildOrderCalendar, shiftMonth } from '../src/lib/orderCalendar.js';
+import { ORDER_STATUSES } from '../src/lib/constants.js';
+import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../src/lib/orderStatusFilter.js';
 
 function order(id, createdAt, dueDate, status = 'open') {
   return { id, createdAt, dueDate, status };
 }
 
 const days = calendar => calendar.weeks.flatMap(week => week.days).filter(Boolean);
+
+test('Open Statuses limits the calendar, day counts and undated orders while other filters remain available', () => {
+  const orders = ORDER_STATUSES.map(status => order(status, '2026-12-01', '2026-12-01', status));
+  orders.push(order('active', null, '', 'production'), order('held', null, '', 'on hold'));
+  const calendarFor = filter => buildOrderCalendar('2026-12', orders.filter(o => matchesOrderStatus(o.status, filter)));
+  const open = calendarFor(OPEN_STATUS_FILTER);
+  assert.deepEqual(days(open)[0].entries.map(entry => entry.order.status),
+    ['open', 'pending', 'out on proof', 'prepress', 'production']);
+  assert.equal(open.orderCount, 5);
+  assert.equal(open.dueCount, 5);
+  assert.deepEqual(open.unscheduled.map(entry => entry.order.id), ['active']);
+  assert.equal(calendarFor('').orderCount, ORDER_STATUSES.length);
+  assert.deepEqual(days(calendarFor('on hold'))[0].entries.map(entry => entry.order.status), ['on hold']);
+});
 
 test('ranges include both endpoints and split at Sundays and month boundaries', () => {
   const orders = [order('a', '2026-12-25', '2027-01-03', 'closed')];

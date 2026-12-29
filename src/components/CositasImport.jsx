@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
+import LineItemThumbnail from './LineItemThumbnail';
+import { itemsWithThumbnails } from '../lib/cositasThumbnails';
 import { createUniqueOrderWithLineItems, MAX_UNIQUE_ORDER_ITEMS, subscribeCustomers } from '../lib/data';
 import { cositasOrderId, INCHES_PER_FOOT, makeCositasOrder, parseCositasPackingSlipPage } from '../lib/cositasPackingSlip';
 import { MAX_PDF_FILES, readPdfText } from '../lib/pdfText';
@@ -8,20 +10,28 @@ const base = import.meta.env.BASE_URL;
 
 async function readPackingSlips(file) {
   const orders = new Map();
-  await readPdfText(file, (textItems, pageNumber) => {
+  await readPdfText(file, async (textItems, pageNumber, page) => {
     const slip = parseCositasPackingSlipPage(textItems, pageNumber);
     if (!slip) return;
-    const { orderNumber, items, shipping } = slip;
+    const { orderNumber, shipping } = slip;
     const existing = orders.get(orderNumber);
     const existingItems = existing?.items ?? [];
-    if (existingItems.length + items.length > MAX_UNIQUE_ORDER_ITEMS) {
+    if (existingItems.length + slip.items.length > MAX_UNIQUE_ORDER_ITEMS) {
       throw new Error(`Order #${orderNumber} exceeds the ${MAX_UNIQUE_ORDER_ITEMS}-item import limit.`);
+    }
+    let items = slip.items;
+    let thumbnailError = existing?.thumbnailError ?? false;
+    try {
+      items = await itemsWithThumbnails(page, slip);
+    } catch {
+      thumbnailError = true;
     }
     orders.set(orderNumber, {
       orderNumber,
       items: [...existingItems, ...items],
       shipping: existing?.shipping ?? shipping,
       filename: file.name,
+      thumbnailError,
     });
   });
   if (!orders.size) throw new Error('No Cosita packing slip found.');
@@ -151,7 +161,7 @@ export default function CositasImport() {
           {customerError && <p className="error" role="alert">{customerError}</p>}
           {!customers && !customerError && <p role="status">Loading customer records…</p>}
           {saveError && <p className="error" role="alert">{saveError}</p>}
-          {slips.map(({ orderNumber, items, shipping, filename }) => {
+          {slips.map(({ orderNumber, items, shipping, filename, thumbnailError }) => {
             const result = results[orderNumber];
             return (
               <section className="card" key={orderNumber}>
@@ -160,6 +170,7 @@ export default function CositasImport() {
                   Shopify order #{orderNumber}
                 </label>
                 <small className="block">{filename}</small>
+                {thumbnailError && <p role="alert">Some thumbnails couldn't be read. You can still import the items and add images in the order editor.</p>}
                 {result && (
                   <p role="status">
                     {result.alreadyExists ? 'Already imported as ' : 'Created '}
@@ -188,7 +199,10 @@ export default function CositasImport() {
                     <tbody>
                       {items.map((item, index) => (
                         <tr key={index}>
-                          <td>{item.name}</td>
+                          <td><div className="line-item-display">
+                            <LineItemThumbnail src={item.thumbnail} alt={item.name} />
+                            <div>{item.name}{!item.thumbnail && <small className="block">No thumbnail</small>}</div>
+                          </div></td>
                           <td>{item.width / INCHES_PER_FOOT} × {item.height / INCHES_PER_FOOT}</td>
                           <td>{item.quantity}</td>
                         </tr>

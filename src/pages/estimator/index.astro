@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Estimator from '../../components/Estimator.jsx';
+import '../../styles/estimator.css';
+---
+<BaseLayout title="Estimator">
+    <Estimator client:only="react" />
+</BaseLayout>

@@ -1,0 +1,104 @@
+.quote-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(19rem, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+}
+
+.quote-inputs {
+    min-width: 0;
+    margin: 0;
+}
+
+.quote-inputs > legend,
+.quote-layout h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.quote-inputs h2 {
+    margin: 1.25rem 0 .6rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
+}
+
+.quote-inputs label,
+.quote-inputs fieldset {
+    min-width: 0;
+}
+
+.quote-inputs fieldset {
+    margin: 1.25rem 0 0;
+}
+
+.quote-inputs fieldset > label {
+    align-items: stretch;
+    flex-direction: column;
+}
+
+.quote-summary {
+    position: sticky;
+    top: 1.5rem;
+    padding: 1.25rem;
+    border-top: 4px solid var(--link);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.quote-total {
+    display: block;
+    color: var(--link);
+    font-size: 2.25rem;
+    letter-spacing: -.025em;
+}
+
+.quote-markup {
+    margin-top: 1rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.quote-markup input {
+    width: 7rem;
+    text-align: right;
+}
+
+.quote-breakdown {
+    margin: 1rem 0;
+}
+
+.quote-breakdown div {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    padding: .6rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: .9rem;
+}
+
+.quote-breakdown dd {
+    margin: 0;
+    font-weight: 650;
+    text-align: right;
+}
+
+.quote-summary button {
+    width: 100%;
+    margin: 1.2rem 0 .5rem;
+}
+
+.quote-layout button:disabled {
+    opacity: .55;
+    cursor: default;
+}
+
+@media (max-width: 1050px) {
+    .quote-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .quote-summary {
+        position: static;
+    }
+}

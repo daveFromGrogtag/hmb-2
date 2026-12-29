@@ -5,12 +5,11 @@ import OrderAddresses from './OrderAddresses';
 import LineItemCsvImport from './LineItemCsvImport';
 import LineItemEditor from './LineItemEditor';
 import LineItemThumbnail from './LineItemThumbnail';
-import { EMPTY_ADDRESS, ORDER_STATUSES } from '../lib/constants';
+import { emptyOrder } from '../lib/orderDefaults';
+import { ORDER_STATUSES } from '../lib/constants';
 import { addLineItem, addLineItems, createOrder, deleteOrder, duplicateLineItem, duplicateOrder, getOrder, getShopSettings, removeLineItem, saveLineItem, saveOrder, subscribeConfig, subscribeCustomers, subscribeLineItems, syncOrderSummary } from '../lib/data';
 import { calculateOrderTotals, money } from '../lib/money';
 const base = import.meta.env.BASE_URL;
-
-const emptyOrder = { status:'open', clientReference1:'', clientReference2:'', billing:{...EMPTY_ADDRESS}, shipping:{...EMPTY_ADDRESS}, shippingMethod:'', shippingCost:0, trackingNumber:'', dueDate:'', fob:'', notes:'', shopNotes:'', taxRate:0, markupPct:0, discountPct:0, customerId:'' };
 
 export default function OrderEditor({ isNew=false }) {
   const [orderId, setOrderId] = useState(null);

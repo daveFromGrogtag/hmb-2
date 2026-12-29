@@ -1,5 +1,34 @@
 import { SQUARE_INCHES_PER_SQUARE_FOOT } from './constants.js';
-import { roundMoney } from './money.js';
+import { calculateOrderTotals, roundMoney } from './money.js';
+import { emptyOrder } from './orderDefaults.js';
+
+export function quotePrintItem(input, config, laborRatePerHour, markup = 0) {
+  const width = Number(input.width);
+  const height = Number(input.height);
+  const bleed = Number(input.bleed || 0);
+  const quantity = Number(input.quantity);
+  const markupPct = Number(markup);
+  if (![width, height, bleed].every(Number.isFinite) || width <= 0 || height <= 0 || bleed < 0 ||
+      !Number.isFinite(markupPct) || markupPct < 0 ||
+      !Number.isSafeInteger(quantity) || quantity < 1) return null;
+
+  const item = {
+    ...input, width, height, bleed, quantity,
+    name: input.name.trim() || `${width} × ${height} in print`,
+  };
+  const estimate = estimatePrintItem(item, config, laborRatePerHour);
+  if (!Object.values(estimate).every(Number.isFinite)) return null;
+  // Keep the original cost on the line. The order applies markup once, on the subtotal.
+  const line = { ...item, costPer: estimate.costPer, totalCost: estimate.totalCost };
+  const order = { ...emptyOrder(), markupPct };
+  const totals = calculateOrderTotals(order, [line]);
+  if (!Number.isFinite(totals.afterMarkup)) return null;
+  const pricePerItem = roundMoney(totals.afterMarkup / quantity);
+  const pricePerSquareFoot = totals.markup
+    ? roundMoney(totals.afterMarkup / (estimate.totalArea / SQUARE_INCHES_PER_SQUARE_FOOT))
+    : estimate.costPerSquareFoot;
+  return { estimate, item: line, order, totals, pricePerItem, pricePerSquareFoot };
+}
 
 export function estimatePrintItem(item, config, laborRatePerHour = 75) {
   const width = Number(item.width || 0);

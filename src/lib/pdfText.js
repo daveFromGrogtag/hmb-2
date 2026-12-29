@@ -13,6 +13,7 @@ export async function readPdfText(file, onPage) {
     data: await file.arrayBuffer(),
     cMapUrl: new URL('cmaps/', assets).href,
     cMapPacked: true,
+    iccUrl: new URL('iccs/', assets).href,
     standardFontDataUrl: new URL('standard_fonts/', assets).href,
     wasmUrl: new URL('wasm/', assets).href,
     stopAtErrors: true,
@@ -21,8 +22,12 @@ export async function readPdfText(file, onPage) {
     const pdf = await task.promise;
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
       const page = await pdf.getPage(pageNumber);
-      const { items } = await page.getTextContent();
-      onPage(items, pageNumber);
+      try {
+        const { items } = await page.getTextContent();
+        await onPage(items, pageNumber, page);
+      } finally {
+        page.cleanup();
+      }
     }
   } catch (error) {
     if (error.name === 'PasswordException') throw new Error(`${file.name} is password protected.`);

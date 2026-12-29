@@ -2,10 +2,10 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
 import TicketLinks from './TicketLinks';
 import { duplicateOrder, getOrderLineItemCount, saveOrder, subscribeOrders } from '../lib/data';
-import { OPEN_ORDER_STATUSES, ORDER_STATUSES } from '../lib/constants';
+import { ORDER_STATUSES } from '../lib/constants';
+import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../lib/orderStatusFilter';
 import { money } from '../lib/money';
 const base = import.meta.env.BASE_URL;
-const OPEN_STATUS_FILTER = 'open-statuses';
 
 function OrderItemCount({ orderId, revision }) {
   const [count, setCount] = useState(undefined);
@@ -62,10 +62,7 @@ export default function OrderList() {
   const shown = useMemo(() => {
     const search = filter.toLowerCase();
     const matching = orders.filter(order => {
-      const matchesStatus = statusFilter === OPEN_STATUS_FILTER
-        ? OPEN_ORDER_STATUSES.has(order.status)
-        : !statusFilter || order.status === statusFilter;
-      return matchesStatus && (!search || JSON.stringify(order).toLowerCase().includes(search));
+      return matchesOrderStatus(order.status, statusFilter) && (!search || JSON.stringify(order).toLowerCase().includes(search));
     });
     return matching.sort((a,b) => {
       if (sort === 'order-asc') return (a.orderNumber||0)-(b.orderNumber||0);
@@ -98,7 +95,7 @@ export default function OrderList() {
     <div className="table-wrap">
       <table>
         <thead>
-          <tr><th>Order</th><th>Status</th><th>Customer</th><th>Reference</th><th>Due</th><th>Items</th><th>Total</th><th>Actions</th></tr>
+          <tr><th>Order</th><th>Status</th><th>Customer</th><th>Reference</th><th>Due Date</th><th>Items</th><th>Total</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {shown.map(order => (

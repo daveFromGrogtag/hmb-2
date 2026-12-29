@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
 import EditorDialog from './EditorDialog';
 import { ORDER_STATUSES } from '../lib/constants';
+import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../lib/orderStatusFilter';
 import { subscribeOrders } from '../lib/data';
 import { buildOrderCalendar, localDay, shiftMonth } from '../lib/orderCalendar';
 
@@ -85,7 +86,7 @@ function Calendar() {
   const [orders, setOrders] = useState(null);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState(OPEN_STATUS_FILTER);
   const [selectedDate, setSelectedDate] = useState('');
 
   useEffect(() => subscribeOrders(setOrders, () => setLoadError(true)), []);
@@ -93,7 +94,7 @@ function Calendar() {
   const calendar = useMemo(() => {
     const query = search.trim().toLowerCase();
     const matching = (orders || []).filter(order => {
-      if (status && order.status !== status) return false;
+      if (!matchesOrderStatus(order.status, status)) return false;
       return !query || [orderLabel(order), order.clientReference2, order.shipping?.company]
         .some(value => value?.toLowerCase().includes(query));
     });
@@ -120,6 +121,7 @@ function Calendar() {
           <input type="search" placeholder="Order, customer or reference" aria-label="Search orders"
             value={search} onChange={event => setSearch(event.target.value)} />
           <select aria-label="Filter by order status" value={status} onChange={event => setStatus(event.target.value)}>
+            <option value={OPEN_STATUS_FILTER}>Open Statuses</option>
             <option value="">All statuses</option>
             {ORDER_STATUSES.map(value => <option key={value}>{value}</option>)}
           </select>

@@ -19,6 +19,10 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 - Firestore security rules
 - GitHub Pages Actions deployment workflow
 
+## Cositas packing slips
+
+Upload Shopify packing slip PDFs in **Cositas Import**. Review the item images alongside the names and quantities before creating orders. The importer matches embedded pictures to the left of their product rows and saves the thumbnails with the line items. Missing or ambiguous images stay blank. You can add or replace a thumbnail in the line item editor. Uploading a slip again leaves existing orders unchanged.
+
 ## Infigo storefront sync
 
 Run the sync from a team member's computer with internet access. GitHub Pages and the existing Firebase rules stay in place. The site never needs an Infigo key. The script runs once per invocation.
@@ -112,6 +116,12 @@ Use the Production Setup screen after logging in. Suggested initial entries:
 - Finishing Tags: grommets
 
 Associate Print Modes and Print Qualities with compatible presses using their checkboxes.
+
+## Quoting a print item
+
+Open **Estimator** in the sidebar. Enter the dimensions, bleed and quantity, then choose production options. The base cost uses the same calculation and shop labor rate as **Estimate Price** in the line item editor. Enter **Markup %** to see the markup amount and updated total, unit price and price per square foot. A blank percentage means 0%. Prices exclude discounts, tax and shipping.
+
+Estimates stay on the page until you reset or leave. **Create Order** saves the base cost on the line item and the markup percentage on the order, then opens it for customer and delivery details. The item name defaults to the print dimensions if you leave it blank.
 
 ## Estimator formula
 

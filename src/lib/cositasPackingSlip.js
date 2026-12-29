@@ -20,10 +20,10 @@ function textLines(cells) {
     if (line && line.y - cell.y <= 2) line.cells.push(cell);
     else lines.push({ y: cell.y, cells: [cell] });
   }
-  return lines.map(({ y, cells }) => ({
-    y,
-    text: cells.sort((a, b) => a.x - b.x).map(cell => cell.text).join(' '),
-  }));
+  return lines.map(({ y, cells }) => {
+    cells.sort((a, b) => a.x - b.x);
+    return { x: cells[0].x, y, text: cells.map(cell => cell.text).join(' ') };
+  });
 }
 
 function parseShipTo(cells, itemsHeading) {
@@ -88,7 +88,10 @@ function findItemRows(details) {
       }
     }
     const titleLines = details.slice(Math.max(titleStart, afterPreviousSize), sizeIndex);
-    rows.push({ title: titleLines.map(line => line.text).join(' '), top: titleLines[0]?.y, size });
+    rows.push({
+      title: titleLines.map(line => line.text).join(' '), size,
+      left: titleLines[0]?.x, top: titleLines[0]?.y, bottom: line.y,
+    });
     afterPreviousSize = sizeIndex + 1;
   }
   return rows;
@@ -139,7 +142,11 @@ export function parseCositasPackingSlipPage(textItems, pageNumber) {
       quantity,
     };
   });
-  return { orderNumber, items, shipping: parseShipTo(cells, itemsHeading) };
+  // Keep page coordinates separate from the item data written to Firestore.
+  const imageRows = rows.map(({ left, top, bottom }, index) => ({
+    left, top, bottom: Math.min(bottom, quantities[index].y),
+  }));
+  return { orderNumber, items, shipping: parseShipTo(cells, itemsHeading), imageRows };
 }
 
 export function cositasOrderId(shopifyOrderNumber) {

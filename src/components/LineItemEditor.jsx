@@ -1,13 +1,12 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useState } from 'react';
 import EditorDialog from './EditorDialog';
 import LineItemThumbnail from './LineItemThumbnail';
-import { LINE_ITEM_STATUSES, PROOF_TYPES } from '../lib/constants';
+import { FinishingTags, PrintDimensions, PrintOptions, ProofSelect } from './PrintFields';
+import { LINE_ITEM_STATUSES } from '../lib/constants';
 import { estimatePrintItem } from '../lib/estimator';
 import { LINE_ITEM_DEFAULTS } from '../lib/lineItemDefaults';
 import { money } from '../lib/money';
 import { createThumbnail, THUMBNAIL_FILE_TYPES } from '../lib/thumbnails';
-
-const typeFilter = (config, type) => config.filter(x => x.type === type);
 
 export default function LineItemEditor({ item, config, laborRate, onSave, onCancel }) {
   const [value, setValue] = useState(item || LINE_ITEM_DEFAULTS.print);
@@ -19,8 +18,6 @@ export default function LineItemEditor({ item, config, laborRate, onSave, onCanc
   const [thumbnailError, setThumbnailError] = useState('');
   const titleId = useId();
   const set = (k,v) => setValue(x => ({...x,[k]:v}));
-  const compatible = (type) => typeFilter(config,type).filter(x => !['printMode','printQuality'].includes(type) || !value.pressId || !x.pressIds?.length || x.pressIds.includes(value.pressId));
-  const selectedTags = useMemo(()=>new Set(value.finishingTagIds||[]),[value.finishingTagIds]);
 
   function changeType(type) { setValue({ ...LINE_ITEM_DEFAULTS[type] }); setEstimate(null); }
   function recalcTotals(nextCostPer=value.costPer, nextQty=value.quantity) { return Number(nextCostPer||0) * Number(nextQty||0); }
@@ -97,17 +94,9 @@ export default function LineItemEditor({ item, config, laborRate, onSave, onCanc
       </label>
       <label className="span-2">Description<textarea value={value.description||''} onChange={e=>set('description',e.target.value)}/></label>
       {value.type === 'print' && <>
-        <label>Press<select value={value.pressId} onChange={e=>setValue(v=>({...v,pressId:e.target.value,printModeId:'',printQualityId:''}))}><option value="">None</option>{typeFilter(config,'press').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Print Mode<select value={value.printModeId} onChange={e=>set('printModeId',e.target.value)}><option value="">None</option>{compatible('printMode').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Print Quality<select value={value.printQualityId} onChange={e=>set('printQualityId',e.target.value)}><option value="">None</option>{compatible('printQuality').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Cutter<select value={value.cutterId} onChange={e=>set('cutterId',e.target.value)}><option value="">None</option>{typeFilter(config,'cutter').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Substrate<select value={value.substrateId} onChange={e=>set('substrateId',e.target.value)}><option value="">None</option>{typeFilter(config,'substrate').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Laminate<select value={value.laminateId} onChange={e=>set('laminateId',e.target.value)}><option value="">None</option>{typeFilter(config,'laminate').map(x=><option key={x.id} value={x.id}>{x.name}</option>)}</select></label>
-        <label>Width (in)<input type="number" step="0.001" value={value.width} onChange={e=>set('width',e.target.value)}/></label>
-        <label>Height (in)<input type="number" step="0.001" value={value.height} onChange={e=>set('height',e.target.value)}/></label>
-        <label>Bleed (in/side)<input type="number" step="0.001" value={value.bleed} onChange={e=>set('bleed',e.target.value)}/></label>
-        <label>Quantity<input type="number" min="1" value={value.quantity} onChange={e=>{const q=e.target.value;setValue(v=>({...v,quantity:q,totalCost:recalcTotals(v.costPer,q)}))}}/></label>
-        <label>Proof<select value={value.proof} onChange={e=>set('proof',e.target.value)}>{PROOF_TYPES.map(x=><option key={x}>{x}</option>)}</select></label>
+        <PrintOptions value={value} setValue={setValue} config={config} />
+        <PrintDimensions value={value} setValue={setValue} />
+        <ProofSelect value={value} setValue={setValue} />
       </>}
       {value.type === 'fulfillment' && <>
         <label>SKU<input value={value.sku} onChange={e=>set('sku',e.target.value)}/></label>
@@ -123,7 +112,7 @@ export default function LineItemEditor({ item, config, laborRate, onSave, onCanc
       <label>Taxable<select value={value.taxable?'yes':'no'} onChange={e=>set('taxable',e.target.value==='yes')}><option value="yes">Yes</option><option value="no">No</option></select></label>
     </div>
     {value.type === 'print' && <>
-      <fieldset><legend>Finishing Tags</legend><div className="tag-checks">{typeFilter(config,'finishingTag').map(x=><label key={x.id}><input type="checkbox" checked={selectedTags.has(x.id)} onChange={e=>set('finishingTagIds',e.target.checked?[...(value.finishingTagIds||[]),x.id]:(value.finishingTagIds||[]).filter(id=>id!==x.id))}/>{x.name}</label>)}</div><label>Custom tags (comma separated)<input value={(value.customFinishingTags||[]).join(', ')} onChange={e=>set('customFinishingTags',e.target.value.split(',').map(x=>x.trim()).filter(Boolean))}/></label></fieldset>
+      <FinishingTags value={value} setValue={setValue} config={config} />
       <div className="form-grid"><label>Cost Per<input type="number" step="any" value={value.costPer} onChange={e=>{const c=e.target.value;setValue(v=>({...v,costPer:c,totalCost:recalcTotals(c,v.quantity)}))}}/></label><label>Total Cost<input type="number" step="0.01" value={value.totalCost} onChange={e=>{const total=e.target.value;setValue(v=>({...v,totalCost:total,costPer:Number(v.quantity||0)?Number(total)/Number(v.quantity):0}))}}/></label><label className="span-2">Notes<textarea value={value.notes||''} onChange={e=>set('notes',e.target.value)}/></label><label className="span-2">Shop Notes<textarea value={value.shopNotes||''} onChange={e=>set('shopNotes',e.target.value)}/></label></div>
       <div className="estimator">
         <button type="button" className="secondary" onClick={runEstimate}>Estimate Price</button>
