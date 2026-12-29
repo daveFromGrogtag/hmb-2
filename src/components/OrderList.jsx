@@ -123,7 +123,7 @@ export default function OrderList() {
                 </select>
               </td>
               <td className="row-actions">
-                <a className="button secondary small" href={`${base}orders/edit/?id=${order.id}`}>Edit</a>{' '}
+                <a className="button secondary small" href={`${base}orders/edit/?id=${encodeURIComponent(order.id)}`}>Edit</a>{' '}
                 <TicketLinks orderId={order.id} small />{' '}
                 <button
                   type="button"

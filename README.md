@@ -43,6 +43,16 @@ Open a customer under **Customers** to view the directory. Use **Add Contact** o
 
 Existing customer records work without a migration. The directory is stored on the customer document, with the primary contact first. Saving also updates the original contact and address fields used by invoices and imports.
 
+## HF Importer
+
+Open **HF Importer** and choose a Shopify CSV. Review the grouped orders, uncheck any you want to skip, then select **Create Orders**. Each order and its items are saved together. Uploading the same HF order again links to the existing order and preserves any edits.
+
+- **Order** becomes the Job Name. Rows with the same Order form one job, with one line item per row. Distinct **Flags** (or **Flag**) values become order notes.
+- **Item Name**, **Item Type**, **Quantity** and **Thumbnail URL** supply the line name, description, quantity and image. Standard prints are 24 × 24 inches. Jumbo prints are 30 × 30 inches. Thumbnail links must use HTTPS and can be left blank.
+- Billing uses the primary contact of **Royal Prints HF**. Production Setup must have a matching **CANON Arizona** press, compatible **CMYK Arizona** mode and **Production Matte A** quality, **Laser** cutter and **Acrylic White 3/16** substrate.
+
+Standard items are $24 each and Jumbo items are $30 each. The importer multiplies these prices by quantity and ignores CSV prices and totals. Shipping and due dates stay blank.
+
 ## Cositas packing slips
 
 Upload Shopify packing slip PDFs in **Cositas Import**. Review the item images alongside the names and quantities before creating orders. The importer matches embedded pictures to the left of their product rows and saves the thumbnails with the line items. Missing or ambiguous images stay blank. You can add or replace a thumbnail in the line item editor. Uploading a slip again leaves existing orders unchanged.

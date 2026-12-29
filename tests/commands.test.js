@@ -10,7 +10,7 @@ const second = {
 test('page commands support partial and multi-word queries without changing their sidebar order', () => {
   assert.deepEqual(filterCommands(pages, '  '), pages);
   assert.deepEqual(filterCommands(pages, '  CalEn  ord ').map(c => c.label), ['Order Calendar']);
-  assert.deepEqual(filterCommands(pages, 'import').map(c => c.label), ['TS Import', 'Cositas Import']);
+  assert.deepEqual(filterCommands(pages, 'import').map(c => c.label), ['TS Import', 'Cositas Import', 'HF Importer']);
   assert.deepEqual(filterCommands(pages, 'nonexistent'), []);
 });
 

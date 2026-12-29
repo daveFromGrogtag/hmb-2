@@ -8,6 +8,7 @@ export const pages = [
   ['Orders by Line Item', 'orders/line-items/'],
   ['TS Import', 'orders/import-po/'],
   ['Cositas Import', 'cositas/'],
+  ['HF Importer', 'orders/import-hf/'],
   ['Group Invoice', 'invoices/'],
   ['Customers', 'customers/'],
   ['Production Setup', 'settings/'],

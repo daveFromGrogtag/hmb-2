@@ -702,6 +702,16 @@ fieldset {
     opacity: .78
 }
 
+.hf-notes {
+    margin: .65rem 0;
+    overflow-wrap: anywhere
+}
+
+.hf-notes summary {
+    color: var(--link);
+    cursor: pointer
+}
+
 .po-select {
     flex-direction: row;
     align-items: center;
