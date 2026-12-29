@@ -1,24 +1,25 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import LineItemThumbnail from './LineItemThumbnail';
-import { OPEN_LINE_ITEM_STATUSES } from '../lib/constants';
+import OrderDueDate, { useLocalDay } from './OrderDueDate';
+import { FINAL_ORDER_STATUSES, OPEN_LINE_ITEM_STATUSES } from '../lib/constants';
 import { subscribeOrdersWithLineItems } from '../lib/data';
 
 const base = import.meta.env.BASE_URL;
-const excludedOrderStatuses = new Set(['shipped', 'cancelled', 'closed']);
 
 export default function OpenLineItemList() {
   return <Layout><OpenLineItems /></Layout>;
 }
 
 function OpenLineItems() {
+  const today = useLocalDay();
   const [groups, setGroups] = useState(null);
   const [loadError, setLoadError] = useState(false);
 
   useEffect(() => subscribeOrdersWithLineItems(
     setGroups,
     () => setLoadError(true),
-    order => !excludedOrderStatuses.has(order.status),
+    order => !FINAL_ORDER_STATUSES.has(order.status),
   ), []);
 
   const rows = (groups ?? []).flatMap(({ order, items }) => (
@@ -67,7 +68,7 @@ function OpenLineItems() {
                   <td><a href={`${base}orders/edit/?id=${encodeURIComponent(order.id)}`}>#{order.orderNumber}</a></td>
                   <td>{order.status || '—'}</td>
                   <td>{order.billing?.company || order.billing?.contact || '—'}</td>
-                  <td>{order.dueDate || '—'}</td>
+                  <td><OrderDueDate order={order} today={today} /></td>
                 </tr>
               ))}
             </tbody>

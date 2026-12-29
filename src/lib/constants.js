@@ -4,6 +4,7 @@ export const ORDER_STATUSES = [
 ];
 
 export const OPEN_ORDER_STATUSES = new Set(['open', 'pending', 'out on proof', 'prepress', 'production']);
+export const FINAL_ORDER_STATUSES = new Set(['shipped', 'cancelled', 'closed']);
 export const OPEN_LINE_ITEM_STATUSES = new Set(['open', 'in production']);
 
 export const LINE_ITEM_STATUSES = ['open', 'in production', 'shipped', 'closed', 'cancelled'];

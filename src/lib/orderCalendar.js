@@ -1,3 +1,5 @@
+import { FINAL_ORDER_STATUSES } from './constants.js';
+
 const pad = number => String(number).padStart(2, '0');
 
 // Firestore stores creation as an instant. Due dates are already local calendar days.
@@ -5,11 +7,22 @@ export function localDay(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+export function formatDueDate(value) {
+  return value ? String(value).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$2/$3/$1') : '—';
+}
+
 function dayKey(value) {
   const date = value?.toDate?.() ?? value;
   if (date instanceof Date && Number.isFinite(date.getTime())) return localDay(date);
   if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return '';
   return localDay(new Date(`${date}T12:00:00`)) === date ? date : '';
+}
+
+export function dueDateBadge(order, today) {
+  if (FINAL_ORDER_STATUSES.has(order.status)) return null;
+  const due = dayKey(order.dueDate);
+  if (!due || due > today) return null;
+  return due === today ? 'today' : 'overdue';
 }
 
 export function shiftMonth(month, offset) {

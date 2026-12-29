@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildOrderCalendar, shiftMonth } from '../src/lib/orderCalendar.js';
+import { buildOrderCalendar, dueDateBadge, formatDueDate, shiftMonth } from '../src/lib/orderCalendar.js';
 import { ORDER_STATUSES } from '../src/lib/constants.js';
 import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../src/lib/orderStatusFilter.js';
 
@@ -9,6 +9,31 @@ function order(id, createdAt, dueDate, status = 'open') {
 }
 
 const days = calendar => calendar.weeks.flatMap(week => week.days).filter(Boolean);
+
+test('due dates display as MM/DD/YYYY and missing dates keep the dash', () => {
+  assert.equal(formatDueDate('2027-01-05'), '01/05/2027');
+  assert.equal(formatDueDate('2026-12-29'), '12/29/2026');
+  assert.equal(formatDueDate(''), '—');
+  assert.equal(formatDueDate(undefined), '—');
+});
+
+test('due badges change at the start of the next local day', () => {
+  const job = order('a', null, '2026-12-31');
+  assert.equal(dueDateBadge(job, '2026-12-30'), null);
+  assert.equal(dueDateBadge(job, '2026-12-31'), 'today');
+  assert.equal(dueDateBadge(job, '2027-01-01'), 'overdue');
+});
+
+test('due badges skip invalid dates and shipped, closed or cancelled orders', () => {
+  const today = '2026-12-29';
+  for (const dueDate of [undefined, '', '2026-02-30']) {
+    assert.equal(dueDateBadge({ dueDate }, today), null);
+  }
+  for (const status of ['shipped', 'closed', 'cancelled']) {
+    assert.equal(dueDateBadge({ status, dueDate: today }, today), null);
+    assert.equal(dueDateBadge({ status, dueDate: '2026-12-28' }, today), null);
+  }
+});
 
 test('Open Statuses limits the calendar, day counts and undated orders while other filters remain available', () => {
   const orders = ORDER_STATUSES.map(status => order(status, '2026-12-01', '2026-12-01', status));

@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
+import OrderDueDate, { useLocalDay } from './OrderDueDate';
 import TicketLinks from './TicketLinks';
 import { duplicateOrder, getOrderLineItemCount, saveOrder, subscribeOrders } from '../lib/data';
 import { ORDER_STATUSES } from '../lib/constants';
+import { formatDueDate } from '../lib/orderCalendar';
 import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../lib/orderStatusFilter';
 import { money } from '../lib/money';
 import { orderCommands } from '../lib/commands';
@@ -26,10 +28,11 @@ function OrderItemCount({ orderId, revision }) {
 }
 
 export default function OrderList() {
+  const today = useLocalDay();
   const [orders, setOrders] = useState([]);
   const [filter, setFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState(OPEN_STATUS_FILTER);
-  const [sort, setSort] = useState('order-desc');
+  const [sort, setSort] = useState('due-asc');
   const [savingStatus, setSavingStatus] = useState({});
   const [duplicatingOrderId, setDuplicatingOrderId] = useState(null);
   useEffect(() => subscribeOrders(setOrders), []);
@@ -63,7 +66,8 @@ export default function OrderList() {
   const shown = useMemo(() => {
     const search = filter.toLowerCase();
     const matching = orders.filter(order => {
-      return matchesOrderStatus(order.status, statusFilter) && (!search || JSON.stringify(order).toLowerCase().includes(search));
+      return matchesOrderStatus(order.status, statusFilter) &&
+        (!search || formatDueDate(order.dueDate).includes(search) || JSON.stringify(order).toLowerCase().includes(search));
     });
     return matching.sort((a,b) => {
       if (sort === 'order-asc') return (a.orderNumber||0)-(b.orderNumber||0);
@@ -105,7 +109,7 @@ export default function OrderList() {
               <td>#{order.orderNumber}</td>
               <td>{order.billing?.company || order.billing?.contact || '—'}</td>
               <td>{order.clientReference1 || '—'}</td>
-              <td>{order.dueDate || '—'}</td>
+              <td><OrderDueDate order={order} today={today} /></td>
               <td><OrderItemCount orderId={order.id} revision={order.updatedAt?.valueOf()} /></td>
               <td>{money(order.grandTotal)}</td>
               <td>

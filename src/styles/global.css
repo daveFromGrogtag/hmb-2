@@ -432,6 +432,28 @@ th {
     font-size: .8rem
 }
 
+.due-badge {
+    display: block;
+    width: fit-content;
+    margin-top: .2rem;
+    padding: .12rem .45rem;
+    border-radius: 999px;
+    white-space: nowrap;
+    font-size: .68rem;
+    font-weight: 750;
+    letter-spacing: .035em
+}
+
+.due-badge.today {
+    background: #fde047;
+    color: #422006
+}
+
+.due-badge.overdue {
+    background: #c81e1e;
+    color: #fff
+}
+
 .block {
     display: block;
     color: var(--muted);
