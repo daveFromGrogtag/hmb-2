@@ -1,10 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged } from 'firebase/auth';
+import { auth } from '../lib/firebase';
 import Layout from './Layout';
 import EditorDialog from './EditorDialog';
+import { useLocalDay } from './OrderDueDate';
 import { ORDER_STATUSES } from '../lib/constants';
 import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../lib/orderStatusFilter';
 import { subscribeOrders } from '../lib/data';
-import { buildOrderCalendar, localDay, shiftMonth } from '../lib/orderCalendar';
+import { buildOrderCalendar, shiftMonth } from '../lib/orderCalendar';
 
 const base = import.meta.env.BASE_URL;
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -12,21 +15,31 @@ const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'nume
 const dateLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 const formatDay = day => dateLabel.format(new Date(`${day}T12:00:00`));
 const editUrl = order => `${base}orders/edit/?id=${encodeURIComponent(order.id)}`;
+const viewKey = uid => `hmb-calendar-view:${uid}`;
+
+function savedView(uid) {
+  try {
+    return localStorage.getItem(viewKey(uid));
+  } catch {
+    return null;
+  }
+}
 
 function orderLabel(order) {
   return [`#${order.orderNumber}`, order.billing?.company || order.billing?.contact || order.shipping?.company,
     order.clientReference1].filter(Boolean).join(' · ');
 }
 
-function dateRange({ created, due }) {
-  return [created && `Created ${formatDay(created)}`, due ? `Due ${formatDay(due)}` : 'No due date'].filter(Boolean).join(' · ');
+function dateRange({ created, due, urgency }) {
+  return [urgency === 'overdue' && 'Overdue', urgency === 'today' && 'Due today',
+    created && `Created ${formatDay(created)}`, due ? `Due ${formatDay(due)}` : 'No due date'].filter(Boolean).join(' · ');
 }
 
 function OrderLinks({ entries }) {
   return (
     <ul className="calendar-orders">
       {entries.map(entry => (
-        <li key={entry.order.id}>
+        <li key={entry.order.id} data-urgency={entry.urgency}>
           <div>
             <a href={editUrl(entry.order)}>{orderLabel(entry.order)}</a>
             <small className="block">{dateRange(entry)}</small>
@@ -46,13 +59,20 @@ function CalendarWeek({ week, today, onSelect }) {
           if (!day) return <div key={column} className="calendar-blank" />;
           const count = day.entries.length;
           const due = day.entries.filter(entry => entry.due === day.date).length;
-          const label = `${formatDay(day.date)}, ${count} ${count === 1 ? 'order' : 'orders'}, ${due} due`;
+          const overdue = day.entries.some(entry => entry.urgency === 'overdue');
+          const dueToday = day.entries.some(entry => entry.urgency === 'today');
+          const label = [formatDay(day.date), `${count} ${count === 1 ? 'order' : 'orders'}`, `${due} due`,
+            overdue && 'Includes overdue orders', dueToday && 'Includes orders due today'].filter(Boolean).join(', ');
           return (
             <button key={column} className="calendar-day" type="button"
               aria-current={day.date === today ? 'date' : undefined}
               aria-label={label} title={label} onClick={() => onSelect(day.date)}>
               <time dateTime={day.date}>{day.day}</time>
               {count > 0 && <span className="day-count">{count}{due > 0 && <i className="due-dot" />}</span>}
+              {(overdue || dueToday) && <span className="day-highlights" aria-hidden="true">
+                {overdue && <i data-urgency="overdue" />}
+                {dueToday && <i data-urgency="today" />}
+              </span>}
             </button>
           );
         })}
@@ -62,7 +82,7 @@ function CalendarWeek({ week, today, onSelect }) {
         const label = `${orderLabel(order)} · ${order.status} · ${dateRange(entry)}`;
         return (
           <a key={`${order.id}-${from}`} href={editUrl(order)} title={label} aria-label={label}
-            className="calendar-bar" data-status={order.status} data-before={before} data-after={after}
+            className="calendar-bar" data-status={order.status} data-urgency={entry.urgency} data-before={before} data-after={after}
             style={{ gridColumn: `${column + 1} / span ${span}` }}>
             <span>{orderLabel(order)}</span>
             {to === entry.due && <i className="due-dot" />}
@@ -74,7 +94,8 @@ function CalendarWeek({ week, today, onSelect }) {
 }
 
 export default function OrderCalendar() {
-  const today = localDay(new Date());
+  const today = useLocalDay();
+  const [dueOnly, setDueOnly] = useState(false);
   const [month, setMonth] = useState(() => {
     const value = new URLSearchParams(location.search).get('month');
     return /^\d{4}-(0[1-9]|1[0-2])$/.test(value) ? value : today.slice(0, 7);
@@ -85,6 +106,17 @@ export default function OrderCalendar() {
   const [status, setStatus] = useState(OPEN_STATUS_FILTER);
   const [selectedDate, setSelectedDate] = useState('');
 
+  useEffect(() => {
+    let linkedView = new URLSearchParams(location.search).get('view');
+    return onAuthStateChanged(auth, user => {
+      if (!user) return;
+      const view = linkedView === 'due' || linkedView === 'range' ? linkedView : savedView(user.uid);
+      setDueOnly(view === 'due');
+      // A shared link applies only to the first account that opens it.
+      linkedView = null;
+    });
+  }, []);
+
   useEffect(() => subscribeOrders(setOrders, () => setLoadError(true)), []);
 
   const calendar = useMemo(() => {
@@ -94,14 +126,27 @@ export default function OrderCalendar() {
       return !query || [orderLabel(order), order.clientReference2, order.shipping?.company]
         .some(value => value?.toLowerCase().includes(query));
     });
-    return buildOrderCalendar(month, matching);
-  }, [month, orders, status, search]);
+    return buildOrderCalendar(month, matching, { dueOnly, today });
+  }, [month, orders, status, search, dueOnly, today]);
 
-  function navigate(next) {
+  function navigate(next, view = dueOnly ? 'due' : 'range') {
     setMonth(next);
     const url = new URL(location.href);
     url.searchParams.set('month', next);
+    url.searchParams.set('view', view);
     history.replaceState(null, '', url);
+  }
+
+  function chooseView(view) {
+    setDueOnly(view === 'due');
+    navigate(month, view);
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    try {
+      localStorage.setItem(viewKey(uid), view);
+    } catch {
+      // The selected view still works when browser storage is unavailable.
+    }
   }
 
   const day = selectedDate && calendar.weeks.flatMap(week => week.days).find(day => day?.date === selectedDate);
@@ -116,7 +161,7 @@ export default function OrderCalendar() {
       <div className="page-heading">
         <div>
           <h1>Order Calendar</h1>
-          <p>Orders run from creation through their due date. Select a day for details.</p>
+          <p>Select a day for order details.</p>
         </div>
         <div className="actions calendar-filters">
           <input type="search" placeholder="Order #, customer, job name or client reference" aria-label="Search orders"
@@ -135,7 +180,11 @@ export default function OrderCalendar() {
               <div className="section-heading calendar-heading">
                 <div aria-live="polite">
                   <h2 id="calendar-title">{monthLabel.format(new Date(`${month}-01T12:00:00`))}</h2>
-                  <small className="block">{orderCount} {orderCount === 1 ? 'order' : 'orders'} · {dueCount} due this month</small>
+                  <small className="block">{orderCount} {orderCount === 1 ? 'order' : 'orders'}{dueOnly ? ' due this month' : ` · ${dueCount} due this month`}</small>
+                </div>
+                <div className="calendar-view" role="group" aria-label="Show orders">
+                  <button type="button" aria-pressed={!dueOnly} onClick={() => chooseView('range')}>Created to due date</button>
+                  <button type="button" aria-pressed={dueOnly} onClick={() => chooseView('due')}>Due date only</button>
                 </div>
                 <div className="actions">
                   <button className="secondary" aria-label="Previous month" onClick={() => navigate(shiftMonth(month, -1))}>‹</button>
@@ -151,6 +200,8 @@ export default function OrderCalendar() {
               ))}
               <div className="calendar-legend">
                 <span><i className="due-dot" /> Due date</span>
+                <span className="calendar-key" data-urgency="overdue">Overdue</span>
+                <span className="calendar-key" data-urgency="today">Due today</span>
                 <span className="calendar-count-key">Numbers show orders per day</span>
                 <span className="calendar-key">Active</span>
                 <span className="calendar-key" data-status="on hold">On hold</span>
@@ -160,7 +211,7 @@ export default function OrderCalendar() {
             </section>
             {calendar.unscheduled.length > 0 && (
               <details className="card">
-                <summary>Orders without dates ({calendar.unscheduled.length})</summary>
+                <summary>{dueOnly ? 'Orders without a due date' : 'Orders without dates'} ({calendar.unscheduled.length})</summary>
                 <OrderLinks entries={calendar.unscheduled} />
               </details>
             )}

@@ -43,6 +43,31 @@
     border-color: var(--link);
 }
 
+.calendar-view {
+    display: flex;
+    gap: .2rem;
+    padding: .2rem;
+    background: var(--inset-bg);
+    border: 1px solid var(--border);
+    border-radius: .65rem;
+}
+
+.calendar-view button {
+    height: auto;
+    padding: .55rem .65rem;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.calendar-view button[aria-pressed="false"] {
+    background: transparent;
+    color: var(--text);
+}
+
+.calendar-view button[aria-pressed="false"]:hover {
+    background: var(--secondary-bg);
+}
+
 .calendar-weekdays,
 .calendar-week,
 .calendar-days {
@@ -161,6 +186,34 @@
     text-decoration: underline;
 }
 
+[data-urgency="overdue"] {
+    --highlight: #ffc9c9;
+    --highlight-text: #87151b;
+    --marker: #e53939;
+}
+
+[data-urgency="today"] {
+    --highlight: #ffea88;
+    --highlight-text: #5b3a00;
+    --marker: #f2c200;
+}
+
+.calendar-bar[data-urgency],
+.calendar-orders li[data-urgency] {
+    background: var(--highlight);
+    color: var(--highlight-text);
+    --due: currentColor;
+}
+
+.calendar-orders li[data-urgency] {
+    padding-inline: .6rem;
+    border-left: 3px solid var(--marker);
+}
+
+.calendar-orders li[data-urgency] :is(a, small) {
+    color: inherit;
+}
+
 .calendar-bar span {
     overflow: hidden;
     text-overflow: ellipsis;
@@ -197,7 +250,7 @@
     height: .65rem;
     width: .65rem;
     border-radius: 2px;
-    background: var(--calendar-color);
+    background: var(--marker, var(--calendar-color));
 }
 
 .calendar-orders {
@@ -217,9 +270,11 @@
 
 .calendar-orders .status {
     white-space: nowrap;
+    color: var(--text);
 }
 
 .day-count,
+.day-highlights,
 .calendar-legend .calendar-count-key {
     display: none;
 }
@@ -238,8 +293,19 @@
         padding: .25rem 0;
     }
     .calendar-bar,
-    .calendar-legend .calendar-key {
+    .calendar-legend .calendar-key:not([data-urgency]) {
         display: none;
+    }
+    .day-highlights {
+        display: flex;
+        gap: 2px;
+        width: 75%;
+    }
+    .day-highlights i {
+        flex: 1;
+        height: 4px;
+        border-radius: 2px;
+        background: var(--marker);
     }
     .calendar-legend .calendar-count-key,
     .day-count {

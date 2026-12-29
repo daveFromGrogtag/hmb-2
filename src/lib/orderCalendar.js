@@ -18,11 +18,13 @@ function dayKey(value) {
   return localDay(new Date(`${date}T12:00:00`)) === date ? date : '';
 }
 
-export function dueDateBadge(order, today) {
-  if (FINAL_ORDER_STATUSES.has(order.status)) return null;
-  const due = dayKey(order.dueDate);
-  if (!due || due > today) return null;
+function dueStatus(status, due, today) {
+  if (FINAL_ORDER_STATUSES.has(status) || !due || due > today) return null;
   return due === today ? 'today' : 'overdue';
+}
+
+export function dueDateBadge(order, today) {
+  return dueStatus(order.status, dayKey(order.dueDate), today);
 }
 
 export function shiftMonth(month, offset) {
@@ -30,7 +32,7 @@ export function shiftMonth(month, offset) {
   return localDay(new Date(year, number - 1 + offset, 1)).slice(0, 7);
 }
 
-export function buildOrderCalendar(month, orders) {
+export function buildOrderCalendar(month, orders, { dueOnly = false, today = localDay(new Date()) } = {}) {
   const [year, number] = month.split('-').map(Number);
   const firstWeekday = new Date(year, number - 1, 1).getDay();
   const length = new Date(year, number, 0).getDate();
@@ -68,10 +70,12 @@ export function buildOrderCalendar(month, orders) {
   for (const order of orders) {
     const created = dayKey(order.createdAt);
     const due = dayKey(order.dueDate);
-    const entry = { order, created, due };
+    const entry = { order, created, due, urgency: dueStatus(order.status, due, today) };
     if (due.startsWith(month)) dueCount++;
-    if (!created && !due) {
+    if (!due && (dueOnly || !created)) {
       unscheduled.push(entry);
+    } else if (dueOnly) {
+      addRange(entry, due, due);
     } else if (created && due && due < created) {
       // Historical imports can be created after their original deadline.
       addRange(entry, due, due);

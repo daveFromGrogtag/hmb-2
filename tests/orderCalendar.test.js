@@ -64,6 +64,47 @@ test('ranges include both endpoints and split at Sundays and month boundaries', 
   assert.equal(buildOrderCalendar('2027-02', orders).orderCount, 0);
 });
 
+test('due date only shows each order once, on its due date, and keeps undated jobs off the grid', () => {
+  const orders = [
+    order('previous', '2026-12-25', '2027-01-03'),
+    order('next', '2027-01-22', '2027-02-01'),
+    order('late import', '2027-01-07', '2027-01-03'),
+    order('due only', null, '2027-01-04'),
+    order('missing', '2027-01-12', ''),
+    order('invalid', null, '2027-01-32'),
+  ];
+  const january = buildOrderCalendar('2027-01', orders, { dueOnly: true });
+  assert.equal(january.orderCount, 3);
+  assert.equal(january.dueCount, 3);
+  assert.deepEqual(days(january).filter(day => day.entries.length).map(day => day.day), [3, 4]);
+  assert.deepEqual(days(january)[2].entries.map(entry => entry.order.id), ['previous', 'late import']);
+  assert.equal(days(january)[2].entries[0].created, '2026-12-25');
+  assert.deepEqual(january.unscheduled.map(entry => entry.order.id), ['missing', 'invalid']);
+  const bars = january.weeks.flatMap(week => week.segments);
+  assert.equal(bars.length, 3);
+  assert.ok(bars.every(bar => bar.span === 1 && !bar.before && !bar.after && bar.from === bar.entry.due));
+  assert.equal(buildOrderCalendar('2027-02', orders, { dueOnly: true }).orderCount, 1);
+});
+
+test('calendar highlights follow the local due day in both views, including across weeks', () => {
+  const orders = [
+    order('late', '2026-12-01', '2026-12-28'),
+    order('today', '2026-12-01', '2026-12-29'),
+    order('future', '2026-12-01', '2026-12-30'),
+    order('done', '2026-12-01', '2026-12-28', 'shipped'),
+  ];
+  for (const dueOnly of [false, true]) {
+    const calendar = buildOrderCalendar('2026-12', orders, { dueOnly, today: '2026-12-29' });
+    const expected = { late: 'overdue', today: 'today', future: null, done: null };
+    for (const { entry } of calendar.weeks.flatMap(week => week.segments)) {
+      assert.equal(entry.urgency, expected[entry.order.id]);
+    }
+    const entries = days(calendar).flatMap(day => day.entries);
+    assert.equal(entries.filter(entry => entry.urgency === 'today').length, dueOnly ? 1 : 29);
+    assert.equal(entries.filter(entry => entry.urgency === 'overdue').length, dueOnly ? 1 : 28);
+  }
+});
+
 test('overlapping, same-day and month-long orders appear regardless of status', () => {
   const calendar = buildOrderCalendar('2024-02', [
     order('a', '2024-01-28', '2024-03-02', 'shipped'),

@@ -19,6 +19,12 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 - Firestore security rules
 - GitHub Pages Actions deployment workflow
 
+## Order Calendar
+
+**Created to due date** shows the full order range by default. **Due date only** places each order on its deadline and lists orders without a due date below the calendar. The calendar remembers your last selection for your signed-in account in this browser. A link with a specific view opens that view without changing your preference.
+
+Red highlights indicate overdue orders and yellow highlights indicate orders due today. Shipped, closed and cancelled orders are exempt. On small screens, colored marks below a day's count indicate which highlights are present. Select the day to see the individual orders.
+
 ## Command menu
 
 Press **Ctrl+K** on Windows or **⌘K** on Mac, or select **Commands** in the sidebar. Type to search pages and actions, use the arrow keys to move, press Enter to select and Esc to close.
