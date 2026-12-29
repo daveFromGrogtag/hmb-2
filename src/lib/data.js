@@ -120,8 +120,8 @@ export async function addCustomerNote(customerId, text) {
   });
 }
 
-export function subscribeConfig(callback) {
-  return authSnapshot(() => onSnapshot(query(collections.config, orderBy('name')), snap => callback(snap.docs.map(d => ({ id: d.id, ...d.data() })))));
+export function subscribeConfig(callback, onError) {
+  return authSnapshot(() => onSnapshot(query(collections.config, orderBy('name')), snap => callback(snap.docs.map(d => ({ id: d.id, ...d.data() }))), onError));
 }
 
 export async function nextOrderNumber() {

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
+import TicketLinks from './TicketLinks';
 import OrderAddresses from './OrderAddresses';
 import LineItemCsvImport from './LineItemCsvImport';
 import LineItemEditor from './LineItemEditor';
@@ -62,7 +63,17 @@ export default function OrderEditor({ isNew=false }) {
   async function deleteThisOrder(){if(confirm('Delete this order and all of its line items?')){await deleteOrder(orderId);location.href=base;}}
 
   if (!loaded) return <Layout><p>Loading order…</p></Layout>;
-  return <Layout><div className="page-heading"><div><h1>{isNew ? 'New Order' : `Order #${order.orderNumber}`}</h1><p>{isNew ? 'Save the order before adding line items.' : `${items.length} line item${items.length===1?'':'s'}`}</p></div><div className="actions"><button onClick={saveHeader} disabled={saving}>{saving?'Saving…':'Save Order'}</button>{!isNew && <><a className="button secondary" href={`${base}print/order/?id=${orderId}`} target="_blank">Print Tickets</a><button className="secondary" onClick={duplicateThisOrder}>Duplicate Order</button><button className="danger" onClick={deleteThisOrder}>Delete</button></>}</div></div>
+  return <Layout><div className="page-heading">
+    <div><h1>{isNew ? 'New Order' : `Order #${order.orderNumber}`}</h1><p>{isNew ? 'Save the order before adding line items.' : `${items.length} line item${items.length===1?'':'s'}`}</p></div>
+    <div className="actions">
+      <button onClick={saveHeader} disabled={saving}>{saving?'Saving…':'Save Order'}</button>
+      {!isNew && <>
+        <TicketLinks orderId={orderId} />
+        <button className="secondary" onClick={duplicateThisOrder}>Duplicate Order</button>
+        <button className="danger" onClick={deleteThisOrder}>Delete</button>
+      </>}
+    </div>
+  </div>
 
     <section className="card"><h2>Order Details</h2><div className="form-grid"><label>Status<select value={order.status} onChange={e=>set('status',e.target.value)}>{ORDER_STATUSES.map(x=><option key={x}>{x}</option>)}</select></label><label>Due Date<input type="date" value={order.dueDate||''} onChange={e=>set('dueDate',e.target.value)}/></label><label>Client Reference 1<input value={order.clientReference1||''} onChange={e=>set('clientReference1',e.target.value)}/></label><label>Client Reference 2<input value={order.clientReference2||''} onChange={e=>set('clientReference2',e.target.value)}/></label><label>FOB<input value={order.fob||''} onChange={e=>set('fob',e.target.value)}/></label><label>Tracking Number<input value={order.trackingNumber||''} onChange={e=>set('trackingNumber',e.target.value)}/></label><label>Shipping Method<input value={order.shippingMethod||''} onChange={e=>set('shippingMethod',e.target.value)}/></label><label>Shipping Cost<input type="number" step="0.01" value={order.shippingCost||0} onChange={e=>set('shippingCost',e.target.value)}/></label></div></section>
 

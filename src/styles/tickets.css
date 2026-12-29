@@ -1,0 +1,159 @@
+.print-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .75rem;
+    padding: .75rem;
+    position: sticky;
+    top: 0;
+    background: var(--page-bg);
+    border-bottom: 1px solid var(--border)
+}
+
+.print-root {
+    overflow-wrap: anywhere;
+    color: #111
+}
+
+.page {
+    width: 8.5in;
+    min-height: 11in;
+    padding: .35in;
+    margin: 1rem auto;
+    background: white
+}
+
+.ticket header,
+.packing header {
+    border-bottom: 3px solid #111;
+    padding-bottom: .15in;
+    margin-bottom: .2in
+}
+
+.ticket header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .18in;
+    break-after: avoid
+}
+
+.ticket header > div {
+    min-width: 0
+}
+
+.ticket h1,
+.ticket h2,
+.ticket p,
+.ticket dl,
+.ticket dd {
+    margin: 0
+}
+
+.ticket h2 {
+    margin-top: .15in
+}
+
+.ticket p,
+.ticket dd {
+    white-space: pre-wrap
+}
+
+.ticket-grid > div {
+    display: grid;
+    grid-template-columns: 1.35in minmax(0, 1fr);
+    column-gap: .18in;
+    padding-block: .04in;
+    break-inside: avoid
+}
+
+.ticket-grid dt {
+    font-weight: 700;
+    border-bottom: 1px solid #ddd
+}
+
+.condensed .ticket {
+    break-inside: avoid;
+    font-size: 10pt;
+    line-height: 1.25;
+    padding-block: .1in;
+    border-bottom: 1px dashed #777
+}
+
+.condensed header {
+    border: 0;
+    padding: 0;
+    margin-bottom: .05in
+}
+
+.condensed h1 {
+    font-size: 11pt
+}
+
+.condensed h2 {
+    font-size: 13pt;
+    margin-top: .04in
+}
+
+.condensed .line-item-thumbnail {
+    max-width: .8in;
+    max-height: .8in
+}
+
+.condensed .ticket-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: .2in
+}
+
+.condensed .ticket-grid > div {
+    grid-template-columns: 1in minmax(0, 1fr);
+    column-gap: .08in;
+    padding-block: .012in
+}
+
+.ticket-grid .ticket-note {
+    break-inside: auto;
+    grid-column: 1 / -1
+}
+
+.packing tr,
+.signature {
+    break-inside: avoid
+}
+
+.address-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .4in
+}
+
+.signature {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: .5in;
+    margin-top: 1.2in
+}
+
+.signature span {
+    border-top: 1px solid #111;
+    padding-top: .08in
+}
+
+@media print {
+    .page {
+        break-after: page;
+        width: auto;
+        min-height: 0;
+        margin: 0;
+        padding: 0
+    }
+
+    .page:last-child {
+        break-after: auto
+    }
+
+    @page {
+        margin: .35in
+    }
+}

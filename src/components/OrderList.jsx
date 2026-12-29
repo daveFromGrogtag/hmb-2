@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
+import TicketLinks from './TicketLinks';
 import { duplicateOrder, getOrderLineItemCount, saveOrder, subscribeOrders } from '../lib/data';
 import { OPEN_ORDER_STATUSES, ORDER_STATUSES } from '../lib/constants';
 import { money } from '../lib/money';
@@ -120,14 +121,7 @@ export default function OrderList() {
               <td>{money(order.grandTotal)}</td>
               <td className="row-actions">
                 <a className="button secondary small" href={`${base}orders/edit/?id=${order.id}`}>Edit</a>{' '}
-                <a
-                  className="button secondary small"
-                  href={`${base}print/order/?id=${order.id}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Print
-                </a>{' '}
+                <TicketLinks orderId={order.id} small />{' '}
                 <button
                   type="button"
                   className="secondary small"

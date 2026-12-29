@@ -589,60 +589,6 @@ fieldset {
     margin-bottom: 0
 }
 
-.print-controls {
-    padding: 1rem;
-    position: fixed;
-    right: 1rem;
-    top: 1rem
-}
-
-.print-root {
-    background: #fff
-}
-
-.page {
-    width: 8.5in;
-    min-height: 11in;
-    padding: .45in;
-    margin: 0 auto;
-    background: white
-}
-
-.ticket header,
-.packing header {
-    border-bottom: 3px solid #111;
-    padding-bottom: .15in;
-    margin-bottom: .2in
-}
-
-.ticket-grid {
-    display: grid;
-    grid-template-columns: 1.35in 1fr;
-    gap: .08in .18in
-}
-
-.ticket-grid b {
-    border-bottom: 1px solid #ddd
-}
-
-.address-pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: .4in
-}
-
-.signature {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: .5in;
-    margin-top: 1.2in
-}
-
-.signature span {
-    border-top: 1px solid #111;
-    padding-top: .08in
-}
-
 @media(max-width:1050px) {
     .customer-activity {
         grid-template-columns: minmax(0, 1fr)
@@ -722,16 +668,6 @@ fieldset {
     .no-print,
     .user-chip {
         display: none !important
-    }
-
-    .page {
-        page-break-after: always;
-        margin: 0;
-        padding: .35in
-    }
-
-    .page:last-child {
-        page-break-after: auto
     }
 
     @page {

@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PrintOrder from '../../../components/PrintOrder.jsx';
+import '../../../styles/tickets.css';
 ---
-<BaseLayout title="Settings" forceLightTheme>
+<BaseLayout title="Job Tickets" forceLightTheme>
     <PrintOrder client:only="react" />
 </BaseLayout>
