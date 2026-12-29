@@ -291,6 +291,74 @@ textarea {
     overflow-wrap: anywhere
 }
 
+.address-heading,
+.address-heading .actions,
+.contact-directory .section-heading,
+.contact-selector {
+    flex-wrap: wrap
+}
+
+.address-heading,
+.contact-selector,
+.customer-editor fieldset .actions {
+    margin-bottom: .75rem
+}
+
+.address-heading select,
+.contact-selector select {
+    max-width: 100%
+}
+
+.contact-selector {
+    display: flex;
+    gap: .6rem
+}
+
+.contact-selector select {
+    flex: 1 1 12rem
+}
+
+.customer-editor fieldset,
+.address-grid label,
+.two-col > .card {
+    min-width: 0
+}
+
+.customer-editor legend {
+    font-weight: 650
+}
+
+.customer-name-warning {
+    margin: .5rem 0;
+    padding: .6rem .8rem;
+    border-left: 4px solid #d59418;
+    background: var(--inset-bg);
+    font-size: .9rem
+}
+
+.contact-directory {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    margin-top: .8rem;
+    gap: .8rem
+}
+
+.contact-directory article {
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow-wrap: anywhere
+}
+
+.contact-directory article:first-child {
+    border-color: var(--link)
+}
+
+.contact-directory .link-button {
+    margin-top: .6rem;
+    padding-left: 0
+}
+
 .customer-note-form {
     margin-top: .75rem
 }

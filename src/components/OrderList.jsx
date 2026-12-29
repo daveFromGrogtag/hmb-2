@@ -5,6 +5,7 @@ import { duplicateOrder, getOrderLineItemCount, saveOrder, subscribeOrders } fro
 import { ORDER_STATUSES } from '../lib/constants';
 import { matchesOrderStatus, OPEN_STATUS_FILTER } from '../lib/orderStatusFilter';
 import { money } from '../lib/money';
+import { orderCommands } from '../lib/commands';
 const base = import.meta.env.BASE_URL;
 
 function OrderItemCount({ orderId, revision }) {
@@ -72,7 +73,8 @@ export default function OrderList() {
     });
   }, [orders, filter, statusFilter, sort]);
 
-  return <Layout><div className="page-heading"><div><h1>Orders</h1><p>{shown.length} shown / {orders.length} total</p></div>
+  const commands = orderCommands({ orders: shown, duplicate: duplicatingOrderId ? null : duplicateFromList });
+  return <Layout commands={commands}><div className="page-heading"><div><h1>Orders</h1><p>{shown.length} shown / {orders.length} total</p></div>
     <div className="actions">
       <a className="button secondary" href={`${base}orders/calendar/`}>Calendar</a>
       <a className="button" href={`${base}orders/new/`}>New Order</a>
@@ -95,12 +97,17 @@ export default function OrderList() {
     <div className="table-wrap">
       <table>
         <thead>
-          <tr><th>Order</th><th>Status</th><th>Customer</th><th>Reference</th><th>Due Date</th><th>Items</th><th>Total</th><th>Actions</th></tr>
+          <tr><th>Order</th><th>Customer</th><th>Reference</th><th>Due Date</th><th>Items</th><th>Price</th><th>Status</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {shown.map(order => (
             <tr key={order.id}>
               <td>#{order.orderNumber}</td>
+              <td>{order.billing?.company || order.billing?.contact || '—'}</td>
+              <td>{order.clientReference1 || '—'}</td>
+              <td>{order.dueDate || '—'}</td>
+              <td><OrderItemCount orderId={order.id} revision={order.updatedAt?.valueOf()} /></td>
+              <td>{money(order.grandTotal)}</td>
               <td>
                 <select
                   value={order.status}
@@ -111,11 +118,6 @@ export default function OrderList() {
                   {ORDER_STATUSES.map(status => <option key={status}>{status}</option>)}
                 </select>
               </td>
-              <td>{order.billing?.company || order.billing?.contact || '—'}</td>
-              <td>{order.clientReference1 || '—'}</td>
-              <td>{order.dueDate || '—'}</td>
-              <td><OrderItemCount orderId={order.id} revision={order.updatedAt?.valueOf()} /></td>
-              <td>{money(order.grandTotal)}</td>
               <td className="row-actions">
                 <a className="button secondary small" href={`${base}orders/edit/?id=${order.id}`}>Edit</a>{' '}
                 <TicketLinks orderId={order.id} small />{' '}

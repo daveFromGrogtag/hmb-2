@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
 import LineItemThumbnail from './LineItemThumbnail';
+import { formatPhone, formatPostalCode } from '../lib/addressFormat';
 import { itemsWithThumbnails } from '../lib/cositasThumbnails';
 import { createUniqueOrderWithLineItems, MAX_UNIQUE_ORDER_ITEMS, subscribeCustomers } from '../lib/data';
 import { cositasOrderId, INCHES_PER_FOOT, makeCositasOrder, parseCositasPackingSlipPage } from '../lib/cositasPackingSlip';
@@ -186,9 +187,9 @@ export default function CositasImport() {
                         shipping.company,
                         shipping.address1,
                         shipping.address2,
-                        [shipping.city, [shipping.state, shipping.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', '),
+                        [shipping.city, [shipping.state, formatPostalCode(shipping.postalCode, shipping.country)].filter(Boolean).join(' ')].filter(Boolean).join(', '),
                         shipping.country,
-                        shipping.phone,
+                        formatPhone(shipping.phone),
                       ].filter(Boolean).join(' · ') : 'No shipping address found on the packing slip'}
                     </dd>
                   </div>

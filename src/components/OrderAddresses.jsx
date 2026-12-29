@@ -1,8 +1,10 @@
 import React, { useId, useState } from 'react';
 import AddressFields from './AddressFields';
+import CustomerEditor from './CustomerEditor';
 import EditorDialog from './EditorDialog';
 import { EMPTY_ADDRESS } from '../lib/constants';
-import { addressFromCustomer } from '../lib/customerAddress';
+import { addressFromCustomer, applyOrderAddress } from '../lib/customerAddress';
+import { formatPhone, formatPostalCode } from '../lib/addressFormat';
 
 function CustomerPicker({ customers, value = '', onChoose }) {
   return (
@@ -20,9 +22,15 @@ function CustomerPicker({ customers, value = '', onChoose }) {
   );
 }
 
-function AddressSummary({ address, title, onEdit }) {
+function NewCustomerButton({ title, onClick }) {
+  return <button type="button" className="secondary small" aria-label={`New customer from ${title.toLowerCase()} address`} onClick={onClick}>
+    New Customer
+  </button>;
+}
+
+function AddressSummary({ address, title, onEdit, onCreate }) {
   const { company, contact, address1, address2, city, state, postalCode, country, email, phone } = address || {};
-  const region = [state, postalCode].filter(Boolean).join(' ');
+  const region = [state, formatPostalCode(postalCode, country)].filter(Boolean).join(' ');
   const locality = [city, region].filter(Boolean).join(', ');
   const lines = [
     [company, contact].filter(Boolean).join(' · '),
@@ -30,14 +38,17 @@ function AddressSummary({ address, title, onEdit }) {
     address2,
     locality,
     (address1 || address2 || locality || country !== EMPTY_ADDRESS.country) && country,
-    [email, phone].filter(Boolean).join(' · '),
+    [email, formatPhone(phone)].filter(Boolean).join(' · '),
   ].filter(Boolean);
 
   return (
     <section className="card">
-      <div className="section-heading">
+      <div className="section-heading address-heading">
         <h2>{title}</h2>
-        <button type="button" className="button secondary small" aria-label={`Edit ${title.toLowerCase()} address`} onClick={onEdit}>Edit</button>
+        <div className="actions">
+          <NewCustomerButton title={title} onClick={onCreate} />
+          <button type="button" className="button secondary small" aria-label={`Edit ${title.toLowerCase()} address`} onClick={onEdit}>Edit</button>
+        </div>
       </div>
       {lines.length ? (
         <address className="customer-address">
@@ -48,7 +59,7 @@ function AddressSummary({ address, title, onEdit }) {
   );
 }
 
-function AddressEditor({ title, address, billing, customers, onApply, onCancel }) {
+function AddressEditor({ title, address, billing, billingCustomerId, customers, onApply, onCancel, onCreate }) {
   const titleId = useId();
   const [draft, setDraft] = useState(() => ({ ...(address || EMPTY_ADDRESS) }));
   const [customerId, setCustomerId] = useState(undefined);
@@ -60,7 +71,7 @@ function AddressEditor({ title, address, billing, customers, onApply, onCancel }
 
   function copyBilling() {
     setDraft({ ...(billing || EMPTY_ADDRESS) });
-    setCustomerId(undefined);
+    setCustomerId(billingCustomerId);
   }
 
   return (
@@ -69,9 +80,10 @@ function AddressEditor({ title, address, billing, customers, onApply, onCancel }
         event.preventDefault();
         onApply(draft, customerId);
       }}>
-        <div className="section-heading">
+        <div className="section-heading address-heading">
           <h3 id={titleId}>Edit {title} Address</h3>
           <CustomerPicker customers={customers} onChoose={fillFromCustomer} />
+          <NewCustomerButton title={title} onClick={() => onCreate(draft)} />
           {title === 'Shipping' && (
             <button type="button" className="secondary small" onClick={copyBilling}>Same as billing</button>
           )}
@@ -88,58 +100,65 @@ function AddressEditor({ title, address, billing, customers, onApply, onCancel }
 
 export default function OrderAddresses({ order, customers, setOrder, isNew }) {
   const [editing, setEditing] = useState(null);
+  const [creating, setCreating] = useState(null);
+  const billingId = order.billingCustomerId ?? order.customerId ?? '';
 
   function updateAddress(type, address, customerId) {
-    setOrder(current => ({ ...current, [type]: address, customerId: customerId ?? current.customerId }));
+    setOrder(current => applyOrderAddress(current, type, address, customerId));
   }
 
   function fillAddress(type, customer) {
     updateAddress(type, addressFromCustomer(customer), customer.id);
   }
 
-  if (isNew) {
-    return (
-      <div className="two-col">
-        <section className="card">
-          <div className="section-heading">
-            <h2>Billing</h2>
-            <CustomerPicker customers={customers} value={order.customerId || ''} onChoose={customer => fillAddress('billing', customer)} />
-          </div>
-          <AddressFields value={order.billing || EMPTY_ADDRESS} onChange={address => updateAddress('billing', address)} />
-        </section>
-        <section className="card">
-          <div className="section-heading">
-            <h2>Shipping</h2>
-            <div>
-              <button type="button" className="small secondary" onClick={() => updateAddress('shipping', { ...order.billing })}>Same as billing</button>
-              <CustomerPicker customers={customers} onChoose={customer => fillAddress('shipping', customer)} />
+  return <>
+    <div className="two-col">
+      {['billing', 'shipping'].map(type => {
+        const title = type === 'billing' ? 'Billing' : 'Shipping';
+        const address = order[type] || EMPTY_ADDRESS;
+        const create = () => setCreating({ type, address });
+        if (!isNew) return (
+          <AddressSummary key={type} title={title} address={address} onEdit={() => setEditing(type)} onCreate={create} />
+        );
+        return <section className="card" key={type}>
+          <div className="section-heading address-heading">
+            <h2>{title}</h2>
+            <div className="actions">
+              <NewCustomerButton title={title} onClick={create} />
+              {type === 'shipping' && <button type="button" className="small secondary"
+                onClick={() => updateAddress(type, { ...order.billing }, billingId)}>Same as billing</button>}
             </div>
           </div>
-          <AddressFields value={order.shipping || EMPTY_ADDRESS} onChange={address => updateAddress('shipping', address)} />
-        </section>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <div className="two-col">
-        <AddressSummary title="Billing" address={order.billing} onEdit={() => setEditing('billing')} />
-        <AddressSummary title="Shipping" address={order.shipping} onEdit={() => setEditing('shipping')} />
-      </div>
-      {editing && (
-        <AddressEditor
-          title={editing === 'billing' ? 'Billing' : 'Shipping'}
-          address={order[editing]}
-          billing={order.billing}
-          customers={customers}
-          onApply={(address, customerId) => {
-            updateAddress(editing, address, customerId);
-            setEditing(null);
-          }}
-          onCancel={() => setEditing(null)}
-        />
-      )}
-    </>
-  );
+          <div className="address-heading">
+            <CustomerPicker customers={customers} value={type === 'billing' ? billingId : order.shippingCustomerId || ''}
+              onChoose={customer => fillAddress(type, customer)} />
+          </div>
+          <AddressFields value={address} onChange={next => updateAddress(type, next)} />
+        </section>;
+      })}
+    </div>
+    {editing && <AddressEditor
+      title={editing === 'billing' ? 'Billing' : 'Shipping'}
+      address={order[editing]}
+      billing={order.billing}
+      billingCustomerId={billingId}
+      customers={customers}
+      onApply={(address, customerId) => {
+        updateAddress(editing, address, customerId);
+        setEditing(null);
+      }}
+      onCreate={address => setCreating({ type: editing, address })}
+      onCancel={() => setEditing(null)}
+    />}
+    {creating && <CustomerEditor
+      address={creating.address}
+      useFor={creating.type}
+      onSaved={customer => {
+        fillAddress(creating.type, customer);
+        setCreating(null);
+        setEditing(null);
+      }}
+      onCancel={() => setCreating(null)}
+    />}
+  </>;
 }

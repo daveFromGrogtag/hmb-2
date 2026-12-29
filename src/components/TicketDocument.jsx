@@ -1,5 +1,6 @@
 import React from 'react';
 import { money } from '../lib/money';
+import { formatPostalCode } from '../lib/addressFormat';
 import LineItemThumbnail from './LineItemThumbnail';
 
 function ticketFields(item, names) {
@@ -56,7 +57,7 @@ function Address({ a = {} }) {
     {a.contact && <>{a.contact}<br /></>}
     {a.address1}<br />
     {a.address2 && <>{a.address2}<br /></>}
-    {a.city}, {a.state} {a.postalCode}<br />{a.country}
+    {a.city}, {a.state} {formatPostalCode(a.postalCode, a.country)}<br />{a.country}
   </p>;
 }
 

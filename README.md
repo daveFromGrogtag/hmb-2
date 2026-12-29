@@ -19,6 +19,22 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 - Firestore security rules
 - GitHub Pages Actions deployment workflow
 
+## Command menu
+
+Press **Ctrl+K** on Windows or **⌘K** on Mac, or select **Commands** in the sidebar. Type to search pages and actions, use the arrow keys to move, press Enter to select and Esc to close.
+
+On **Orders**, choose an action, then find an order by number, customer or reference. The picker respects your current filters. Use **Back** or Backspace in an empty search to return to the main menu. Inside a saved order, the menu acts on that order directly. You can add a line item, duplicate the order, open either ticket layout, import a CSV or save changes.
+
+## Customers and contacts
+
+Choose **New Customer** in Billing or Shipping on a new or existing order. The form starts with the address already entered, including unsaved changes in the address editor. **Save & Use** creates the customer immediately and fills that address. Click **Save Order** to keep the change on the order.
+
+Billing and shipping can use different customers. Billing determines order history and group invoicing. If you only select a shipping customer, the order links to that customer until you choose a billing customer.
+
+Open a customer under **Customers** to view the directory. Use **Add Contact** or **Edit Contact** to maintain each person's job title, email, phone, address and notes. Select **Make Primary** and save to change who autofills. To remove the current primary, first make another contact primary. Changes to contacts leave saved order addresses alone. Contact notes and job titles stay in the directory.
+
+Existing customer records work without a migration. The directory is stored on the customer document, with the primary contact first. Saving also updates the original contact and address fields used by invoices and imports.
+
 ## Cositas packing slips
 
 Upload Shopify packing slip PDFs in **Cositas Import**. Review the item images alongside the names and quantities before creating orders. The importer matches embedded pictures to the left of their product rows and saves the thumbnails with the line items. Missing or ambiguous images stay blank. You can add or replace a thumbnail in the line item editor. Uploading a slip again leaves existing orders unchanged.

@@ -1,9 +1,59 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
-import AddressFields from './AddressFields';
-import { EMPTY_ADDRESS } from '../lib/constants';
-import { deleteCustomer, saveCustomer, subscribeCustomers } from '../lib/data';
+import CustomerEditor from './CustomerEditor';
+import { customerContacts } from '../lib/customerAddress';
+import { formatPhone } from '../lib/addressFormat';
+import { deleteCustomer, subscribeCustomers } from '../lib/data';
 
 const base = import.meta.env.BASE_URL;
-const empty = { name:'', contact:'', email:'', phone:'', address:{...EMPTY_ADDRESS}, notes:'' };
-export default function Customers(){const [list,setList]=useState([]);const [edit,setEdit]=useState(null);const [v,setV]=useState(empty);useEffect(()=>subscribeCustomers(setList),[]);function start(x){setEdit(x?.id||null);setV(x?{...x,address:{...EMPTY_ADDRESS,...x.address}}:empty)}async function submit(e){e.preventDefault();await saveCustomer(edit,v);start(null)}return <Layout><div className="page-heading"><div><h1>Customers</h1><p>Saved billing and shipping address profiles.</p></div><button onClick={()=>start(null)}>New Customer</button></div><div className="two-col"><section className="card"><table><thead><tr><th>Name</th><th>Contact</th><th></th></tr></thead><tbody>{list.map(x=><tr key={x.id}><td><a href={`${base}customers/detail/?id=${encodeURIComponent(x.id)}`}>{x.name}</a></td><td>{x.contact||x.email}</td><td className="row-actions"><button className="link-button" onClick={()=>start(x)}>Edit</button><button className="link-button danger-text" onClick={()=>confirm('Delete customer?')&&deleteCustomer(x.id)}>Delete</button></td></tr>)}</tbody></table></section><form className="card" onSubmit={submit}><h2>{edit?'Edit':'Add'} Customer</h2><div className="form-grid"><label>Name<input required value={v.name} onChange={e=>setV({...v,name:e.target.value})}/></label><label>Contact<input value={v.contact} onChange={e=>setV({...v,contact:e.target.value})}/></label><label>Email<input value={v.email} onChange={e=>setV({...v,email:e.target.value})}/></label><label>Phone<input value={v.phone} onChange={e=>setV({...v,phone:e.target.value})}/></label></div><AddressFields value={v.address} onChange={address=>setV({...v,address})}/><label>Notes<textarea value={v.notes||''} onChange={e=>setV({...v,notes:e.target.value})}/></label><div className="actions"><button>Save</button>{edit&&<button type="button" className="secondary" onClick={()=>start(null)}>Cancel</button>}</div></form></div></Layout>}
+
+export default function Customers() {
+  const [list, setList] = useState(null);
+  const [editor, setEditor] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => subscribeCustomers(setList, () => setError('Could not load customers. Refresh to try again.')), []);
+
+  async function remove(customer) {
+    if (!confirm(`Delete ${customer.name} and its contact directory?`)) return;
+    try {
+      await deleteCustomer(customer.id);
+    } catch {
+      setError('Could not delete the customer. Try again.');
+    }
+  }
+
+  const addCustomer = () => setEditor({});
+  return <Layout commands={[{ label: 'New Customer', run: addCustomer }]}>
+    <div className="page-heading">
+      <div><h1>Customers</h1><p>Select a customer to view contacts, order history and notes.</p></div>
+      <button onClick={addCustomer}>New Customer</button>
+    </div>
+    {error && <p className="error" role="alert">{error}</p>}
+    {!list && !error && <p role="status">Loading customers…</p>}
+    {list && <section className="card table-wrap">
+      <table>
+        <thead><tr><th>Customer</th><th>Primary contact</th><th>Email</th><th>Phone</th><th>Contacts</th><th>Actions</th></tr></thead>
+        <tbody>
+          {list.map(customer => {
+            const contacts = customerContacts(customer);
+            const primary = contacts[0];
+            return <tr key={customer.id}>
+              <td><a href={`${base}customers/detail/?id=${encodeURIComponent(customer.id)}`}>{customer.name}</a></td>
+              <td>{primary.contact || '—'}{primary.jobTitle && <small className="block">{primary.jobTitle}</small>}</td>
+              <td>{primary.email || '—'}</td>
+              <td>{formatPhone(primary.phone) || '—'}</td>
+              <td>{contacts.length}</td>
+              <td className="row-actions">
+                <button className="link-button" onClick={() => setEditor({ customer })}>Edit</button>
+                <button className="link-button danger-text" onClick={() => remove(customer)}>Delete</button>
+              </td>
+            </tr>;
+          })}
+        </tbody>
+      </table>
+      {!list.length && <p>No saved customers yet.</p>}
+    </section>}
+    {editor && <CustomerEditor customer={editor.customer} onSaved={() => setEditor(null)} onCancel={() => setEditor(null)} />}
+  </Layout>;
+}

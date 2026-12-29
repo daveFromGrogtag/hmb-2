@@ -1,5 +1,6 @@
 import { collection, doc, serverTimestamp } from 'firebase/firestore';
 import { calculateOrderTotals } from './money.js';
+import { normalizeOrderAddresses } from './addressFormat.js';
 
 export async function reserveOrderNumber(transaction, db) {
   const ref = doc(db, 'counters', 'orders');
@@ -11,7 +12,7 @@ export async function reserveOrderNumber(transaction, db) {
 
 export function newOrderData(order, orderNumber) {
   return {
-    ...order,
+    ...normalizeOrderAddresses(order),
     orderNumber,
     lineItemCount: 0,
     subtotal: 0,

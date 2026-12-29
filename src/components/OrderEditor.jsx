@@ -6,6 +6,7 @@ import LineItemCsvImport from './LineItemCsvImport';
 import LineItemEditor from './LineItemEditor';
 import LineItemThumbnail from './LineItemThumbnail';
 import { emptyOrder } from '../lib/orderDefaults';
+import { orderCommands } from '../lib/commands';
 import { ORDER_STATUSES } from '../lib/constants';
 import { addLineItem, addLineItems, createOrder, deleteOrder, duplicateLineItem, duplicateOrder, getOrder, getShopSettings, removeLineItem, saveLineItem, saveOrder, subscribeConfig, subscribeCustomers, subscribeLineItems, syncOrderSummary } from '../lib/data';
 import { calculateOrderTotals, money } from '../lib/money';
@@ -24,6 +25,7 @@ export default function OrderEditor({ isNew=false }) {
   const [showCsvImport, setShowCsvImport] = useState(false);
   const [importedCount, setImportedCount] = useState(0);
   const [saving, setSaving] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [loaded, setLoaded] = useState(isNew);
   const totals = useMemo(()=>calculateOrderTotals(order,items),[order,items]);
 
@@ -32,7 +34,17 @@ export default function OrderEditor({ isNew=false }) {
     if (isNew) return;
     const id = new URLSearchParams(location.search).get('id'); setOrderId(id);
     if (!id) return;
-    getOrder(id).then(o=>{if(o){setOrder(o);setLoaded(true);}});
+    getOrder(id).then(current => {
+      if (!current) return;
+      setOrder(current);
+      setLoaded(true);
+      const url = new URL(location.href);
+      if (url.searchParams.get('action') === 'add-line-item') {
+        url.searchParams.delete('action');
+        history.replaceState(history.state, '', url);
+        setShowItemEditor(true);
+      }
+    });
     return subscribeLineItems(id, (rows, metadata) => {
       setItems(rows);
       setItemsConfirmed(!metadata.fromCache && !metadata.hasPendingWrites);
@@ -50,6 +62,8 @@ export default function OrderEditor({ isNew=false }) {
     try {
       if (isNew && !orderId) { const id=await createOrder(order); location.href=`${base}orders/edit/?id=${id}`; return; }
       await saveOrder(orderId,order);
+    } catch (error) {
+      alert(`Unable to save order: ${error.message}`);
     } finally { setSaving(false); }
   }
   async function saveItem(item) { if (!orderId) return; editingItem ? await saveLineItem(orderId,editingItem.id,item) : await addLineItem(orderId,item); setEditingItem(null); setShowItemEditor(false); }
@@ -58,17 +72,34 @@ export default function OrderEditor({ isNew=false }) {
     setImportedCount(newItems.length);
     setShowCsvImport(false);
   }
-  async function duplicateThisOrder(){const id=await duplicateOrder(order,items);location.href=`${base}orders/edit/?id=${id}`;}
+  function openNewItem() { setEditingItem(null); setShowItemEditor(true); }
+  function openCsvImport() { setImportedCount(0); setShowCsvImport(true); }
+  async function duplicateThisOrder() {
+    if (duplicating) return;
+    setDuplicating(true);
+    try {
+      const id = await duplicateOrder(order, itemsConfirmed ? items : undefined);
+      location.href = `${base}orders/edit/?id=${id}`;
+    } catch (error) {
+      setDuplicating(false);
+      alert(`Unable to duplicate order: ${error.message}`);
+    }
+  }
   async function deleteThisOrder(){if(confirm('Delete this order and all of its line items?')){await deleteOrder(orderId);location.href=base;}}
 
   if (!loaded) return <Layout><p>Loading order…</p></Layout>;
-  return <Layout><div className="page-heading">
+  const commands = isNew ? [] : [
+    ...orderCommands({ order, addItem: openNewItem, duplicate: duplicating ? null : duplicateThisOrder }),
+    { label: 'Import CSV', run: openCsvImport },
+  ];
+  if (!saving) commands.push({ label: 'Save Order', run: saveHeader });
+  return <Layout commands={commands}><div className="page-heading">
     <div><h1>{isNew ? 'New Order' : `Order #${order.orderNumber}`}</h1><p>{isNew ? 'Save the order before adding line items.' : `${items.length} line item${items.length===1?'':'s'}`}</p></div>
     <div className="actions">
       <button onClick={saveHeader} disabled={saving}>{saving?'Saving…':'Save Order'}</button>
       {!isNew && <>
         <TicketLinks orderId={orderId} />
-        <button className="secondary" onClick={duplicateThisOrder}>Duplicate Order</button>
+        <button className="secondary" disabled={duplicating} onClick={duplicateThisOrder}>{duplicating ? 'Duplicating…' : 'Duplicate Order'}</button>
         <button className="danger" onClick={deleteThisOrder}>Delete</button>
       </>}
     </div>
@@ -96,8 +127,8 @@ export default function OrderEditor({ isNew=false }) {
       <div className="section-heading line-item-heading">
         <h2>Line Items</h2>
         <div className="actions">
-          <button type="button" className="secondary" onClick={() => { setImportedCount(0); setShowCsvImport(true); }}>Import CSV</button>
-          <button type="button" onClick={() => { setEditingItem(null); setShowItemEditor(true); }}>Add Line Item</button>
+          <button type="button" className="secondary" onClick={openCsvImport}>Import CSV</button>
+          <button type="button" onClick={openNewItem}>Add Line Item</button>
         </div>
       </div>
       {importedCount > 0 && <p role="status">Imported {importedCount} line {importedCount === 1 ? 'item' : 'items'}.</p>}

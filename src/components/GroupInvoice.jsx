@@ -3,6 +3,7 @@ import Layout from './Layout';
 import { closeInvoicedOrders, getShippedOrdersForInvoice, subscribeCustomers } from '../lib/data';
 import { downloadInvoice, invoiceLine, invoiceTotals } from '../lib/invoice';
 import { money } from '../lib/money';
+import { formatPostalCode } from '../lib/addressFormat';
 
 export default function GroupInvoice() {
   return <Layout><InvoicePage /></Layout>;
@@ -158,7 +159,7 @@ function references(order) {
 function InvoicePreview({ invoice }) {
   const { customer, date, groups, totals } = invoice;
   const address = customer.address || {};
-  const locality = [address.city, [address.state, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const locality = [address.city, [address.state, formatPostalCode(address.postalCode, address.country)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return (
     <article className="card invoice">
       <header className="section-heading">

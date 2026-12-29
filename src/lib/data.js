@@ -3,6 +3,7 @@ import {
   orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch
 } from 'firebase/firestore';
 import { newOrderData, reserveOrderNumber, writeOrderWithItems } from './orderWrites';
+import { normalizeOrderAddresses } from './addressFormat';
 import { auth, db } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { MAX_CSV_LINE_ITEMS } from './constants';
@@ -46,7 +47,7 @@ export function subscribeOrders(callback, onError) {
 
 export function subscribeCustomers(callback, onError) {
   return authSnapshot(() => onSnapshot(query(collections.customers, orderBy('name')), snap => {
-    callback(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+    callback(snap.docs.map(d => ({ ...d.data(), id: d.id })));
   }, onError));
 }
 
@@ -232,7 +233,7 @@ export function subscribeOrdersWithLineItems(callback, onError, includeOrder = (
 
 export async function saveOrder(id, values) {
   const { lineItemCount, subtotal, grandTotal, infigo, ...fields } = values;
-  await updateDoc(doc(db, 'orders', id), { ...fields, updatedAt: serverTimestamp() });
+  await updateDoc(doc(db, 'orders', id), { ...normalizeOrderAddresses(fields), updatedAt: serverTimestamp() });
 }
 
 export async function addLineItem(orderId, item) {
@@ -319,10 +320,20 @@ export async function deleteOrder(orderId) {
   await batch.commit();
 }
 
-export async function saveCustomer(id, customer) {
+export async function saveCustomer(id, customer, expectedUpdatedAt) {
   const data = { ...customer, updatedAt: serverTimestamp() };
-  if (id) return updateDoc(doc(db, 'customers', id), data);
-  return addDoc(collections.customers, { ...data, createdAt: serverTimestamp() });
+  if (!id) return addDoc(collections.customers, { ...data, createdAt: serverTimestamp() });
+  const ref = doc(collections.customers, id);
+  return runTransaction(db, async transaction => {
+    const current = await transaction.get(ref);
+    const updatedAt = current.data()?.updatedAt;
+    const unchanged = updatedAt ? updatedAt.isEqual(expectedUpdatedAt) : !expectedUpdatedAt;
+    if (!current.exists() || !unchanged) {
+      throw new Error('This customer changed. Reopen the customer before editing contacts.');
+    }
+    transaction.update(ref, data);
+    return ref;
+  });
 }
 
 export async function deleteCustomer(id) { return deleteDoc(doc(db, 'customers', id)); }

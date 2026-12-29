@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import AuthGate from './AuthGate';
 import TicketDocument from './TicketDocument';
-import { ticketUrl } from './TicketLinks';
+import CommandMenu from './CommandMenu';
+import { ticketUrl } from '../lib/commands';
 import { getOrder, subscribeConfig, subscribeLineItems } from '../lib/data';
 
 function PrintPreview() {
@@ -38,6 +39,7 @@ function PrintPreview() {
   if (!order || !items || !config) return <p>Loading job tickets…</p>;
   return <>
     <div className="print-controls no-print">
+      <CommandMenu commands={printing ? [] : [{ label: condensed ? 'Print Condensed Tickets' : 'Print Tickets', run: print }]} />
       <a className="button secondary" href={ticketUrl(id, !condensed)}>
         {condensed ? 'View Full Tickets' : 'View Condensed Tickets'}
       </a>

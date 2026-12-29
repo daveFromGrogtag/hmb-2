@@ -1,8 +1,5 @@
 import React from 'react';
-
-export function ticketUrl(id, condensed = false) {
-  return `${import.meta.env.BASE_URL}print/order/?id=${encodeURIComponent(id)}${condensed ? '&layout=condensed' : ''}`;
-}
+import { ticketUrl } from '../lib/commands';
 
 export default function TicketLinks({ orderId, small = false }) {
   const className = small ? 'button secondary small' : 'button secondary';

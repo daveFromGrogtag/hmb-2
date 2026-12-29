@@ -1,0 +1,120 @@
+.command-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+    padding: .55rem .6rem;
+    font-weight: 600;
+}
+
+.sidebar .command-trigger {
+    width: 100%;
+    background: #ffffff14;
+    color: inherit;
+    border: 1px solid #ffffff40;
+    margin-bottom: .75rem;
+}
+
+.command-trigger kbd,
+.command-close {
+    padding: .1rem .35rem;
+    font: inherit;
+    font-size: .78rem;
+    border: 1px solid #ffffff66;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+body:has(.command-dialog[open]) {
+    overflow: hidden;
+}
+
+.command-dialog {
+    width: min(34rem, 100% - 2rem);
+    margin: min(12dvh, 6rem) auto auto;
+    padding: 0;
+    max-height: 80dvh;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 20px 70px #0004;
+}
+
+.command-dialog::backdrop {
+    background: #0f172a99;
+    backdrop-filter: blur(3px);
+}
+
+.command-content {
+    display: flex;
+    flex-direction: column;
+    max-height: 79dvh;
+}
+
+.command-heading,
+.command-dialog [role="option"] {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: .7rem 1rem;
+}
+
+.command-close {
+    margin-left: auto;
+    color: var(--text);
+    background: var(--secondary-bg);
+    border-color: var(--border);
+}
+
+.command-dialog input {
+    margin: 0 1rem .6rem;
+    flex-shrink: 0;
+}
+
+.command-dialog ul {
+    margin: 0;
+    padding: .25rem .5rem;
+    max-height: 48dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.command-dialog [role="option"] {
+    justify-content: space-between;
+    padding: .55rem .65rem;
+    border-radius: 6px;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.command-dialog [role="option"]:hover {
+    background: var(--inset-bg);
+}
+
+.command-dialog small {
+    display: block;
+    color: var(--muted);
+}
+
+.command-dialog li > small {
+    flex-shrink: 0;
+}
+
+.command-dialog [aria-selected="true"],
+.command-dialog [aria-selected="true"]:hover {
+    background: var(--primary-bg);
+    color: var(--primary-text);
+}
+
+.command-dialog [aria-selected="true"] small {
+    color: inherit;
+}
+
+.command-dialog footer,
+.command-dialog p {
+    padding: .65rem 1rem;
+    font-size: .85rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+}

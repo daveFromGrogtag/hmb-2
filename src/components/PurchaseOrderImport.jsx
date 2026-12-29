@@ -3,12 +3,13 @@ import Layout from './Layout';
 import { purchaseOrderBilling } from '../lib/customerAddress';
 import { createOrderWithLineItems, subscribeCustomers, subscribeOrders } from '../lib/data';
 import { money } from '../lib/money';
+import { formatPostalCode } from '../lib/addressFormat';
 import { MAX_PO_PDF_FILES, readPurchaseOrderPdf } from '../lib/poPdf';
 
 const base = import.meta.env.BASE_URL;
 
 function addressText(address) {
-  const locality = [address.city, [address.state, address.postalCode].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const locality = [address.city, [address.state, formatPostalCode(address.postalCode, address.country)].filter(Boolean).join(' ')].filter(Boolean).join(', ');
   return [address.company, address.address1, address.address2, locality].filter(Boolean).join(' · ');
 }
 

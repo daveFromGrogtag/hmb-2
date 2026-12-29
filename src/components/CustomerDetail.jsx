@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import Layout from './Layout';
+import CustomerEditor from './CustomerEditor';
+import { customerContacts } from '../lib/customerAddress';
+import { formatPhone, formatPostalCode, phoneLink } from '../lib/addressFormat';
 import { addCustomerNote, subscribeCustomer, subscribeCustomerNotes, subscribeCustomerOrders } from '../lib/data';
 import { money } from '../lib/money';
 
@@ -22,6 +25,7 @@ export default function CustomerDetail() {
 }
 
 function CustomerProfile({ customerId }) {
+  const [editor, setEditor] = useState(null);
   const [customer, setCustomer] = useState(undefined);
   const [error, setError] = useState('');
 
@@ -41,11 +45,13 @@ function CustomerProfile({ customerId }) {
           <div className="page-heading">
             <div>
               <h1>{customer.name}</h1>
-              <p>{[customer.contact, customer.email, customer.phone].filter(Boolean).join(' · ')}</p>
+              <p>{[customer.contact, customer.email, formatPhone(customer.phone)].filter(Boolean).join(' · ')}</p>
             </div>
             <a className="button" href={`${base}invoices/?customerId=${encodeURIComponent(customerId)}`}>Group Invoice</a>
           </div>
-          <CustomerAddress address={customer.address} />
+          <ContactDirectory customer={customer} onEdit={initialContact => setEditor({ customer, initialContact })}
+            onAdd={() => setEditor({ customer, addContact: true })} />
+          {editor && <CustomerEditor {...editor} onSaved={() => setEditor(null)} onCancel={() => setEditor(null)} />}
           <div className="customer-activity">
             <CustomerOrders customerId={customerId} />
             <CustomerNotes customerId={customerId} profileNotes={customer.notes} />
@@ -56,31 +62,39 @@ function CustomerProfile({ customerId }) {
   );
 }
 
-function CustomerAddress({ address }) {
-  const {
-    company, contact, address1, address2, city, state, postalCode, country, email, phone,
-  } = address || {};
-  const region = [state, postalCode].filter(Boolean).join(' ');
-  const locality = [city, region].filter(Boolean).join(', ');
-  const hasAddress = Boolean(address1 || address2 || locality);
-
-  return (
-    <section className="card">
-      <h2>Address</h2>
-      {hasAddress ? (
-        <address className="customer-address">
-          {company && <div>{company}</div>}
-          {contact && <div>{contact}</div>}
-          {address1 && <div>{address1}</div>}
-          {address2 && <div>{address2}</div>}
-          {locality && <div>{locality}</div>}
-          {country && <div>{country}</div>}
-          {email && <div>{email}</div>}
-          {phone && <div>{phone}</div>}
-        </address>
-      ) : <p>No address on file.</p>}
-    </section>
-  );
+function ContactDirectory({ customer, onEdit, onAdd }) {
+  const contacts = customerContacts(customer);
+  return <section className="card">
+    <div className="section-heading">
+      <h2>Contacts ({contacts.length})</h2>
+      <button className="secondary small" onClick={onAdd}>Add Contact</button>
+    </div>
+    <div className="contact-directory">
+      {contacts.map((entry, index) => {
+        const region = [entry.state, formatPostalCode(entry.postalCode, entry.country)].filter(Boolean).join(' ');
+        const locality = [entry.city, region].filter(Boolean).join(', ');
+        const hasAddress = entry.address1 || entry.address2 || locality;
+        return <article key={index}>
+          <div className="section-heading">
+            <h3>{entry.contact || customer.name}</h3>
+            {index === 0 && <span className="status">Primary</span>}
+          </div>
+          {entry.jobTitle && <small className="block">{entry.jobTitle}</small>}
+          {entry.email && <div><a href={'mailto:' + entry.email}>{entry.email}</a></div>}
+          {entry.phone && <div><a href={phoneLink(entry.phone)}>{formatPhone(entry.phone)}</a></div>}
+          <address className="customer-address">
+            {entry.company && entry.company !== customer.name && <div>{entry.company}</div>}
+            {entry.address1 && <div>{entry.address1}</div>}
+            {entry.address2 && <div>{entry.address2}</div>}
+            {locality && <div>{locality}</div>}
+            {(hasAddress || entry.country !== 'US') && <div>{entry.country}</div>}
+          </address>
+          {entry.notes && <p className="customer-note-text">{entry.notes}</p>}
+          <button type="button" className="link-button" onClick={() => onEdit(index)}>Edit Contact</button>
+        </article>;
+      })}
+    </div>
+  </section>;
 }
 
 function CustomerOrders({ customerId }) {

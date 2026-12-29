@@ -74,10 +74,6 @@ function CalendarWeek({ week, today, onSelect }) {
 }
 
 export default function OrderCalendar() {
-  return <Layout><Calendar /></Layout>;
-}
-
-function Calendar() {
   const today = localDay(new Date());
   const [month, setMonth] = useState(() => {
     const value = new URLSearchParams(location.search).get('month');
@@ -110,8 +106,13 @@ function Calendar() {
 
   const day = selectedDate && calendar.weeks.flatMap(week => week.days).find(day => day?.date === selectedDate);
   const { orderCount, dueCount } = calendar;
+  const commands = [
+    { label: 'Today', run: () => navigate(today.slice(0, 7)) },
+    { label: 'Previous Month', run: () => navigate(shiftMonth(month, -1)) },
+    { label: 'Next Month', run: () => navigate(shiftMonth(month, 1)) },
+  ];
   return (
-    <div className="order-calendar">
+    <Layout commands={commands}><div className="order-calendar">
       <div className="page-heading">
         <div>
           <h1>Order Calendar</h1>
@@ -174,6 +175,6 @@ function Calendar() {
             )}
           </>
         )}
-    </div>
+    </div></Layout>
   );
 }
