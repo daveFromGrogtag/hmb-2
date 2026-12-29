@@ -101,7 +101,7 @@ export default function OrderList() {
     <div className="table-wrap">
       <table>
         <thead>
-          <tr><th>Order</th><th>Customer</th><th>Reference</th><th>Due Date</th><th>Items</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+          <tr><th>Order</th><th>Customer</th><th>Job Name</th><th>Due Date</th><th>Items</th><th>Price</th><th>Status</th><th>Actions</th></tr>
         </thead>
         <tbody>
           {shown.map(order => (

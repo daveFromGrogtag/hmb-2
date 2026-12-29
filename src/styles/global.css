@@ -304,7 +304,72 @@ textarea {
     margin-bottom: .75rem
 }
 
-.address-heading select,
+.customer-picker {
+    position: relative;
+    margin-bottom: .75rem
+}
+
+.customer-picker input {
+    width: 100%;
+    padding-right: 2rem
+}
+
+.customer-picker::after {
+    content: "";
+    position: absolute;
+    right: .9rem;
+    top: 40%;
+    width: .4rem;
+    height: .4rem;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    pointer-events: none
+}
+
+.customer-options {
+    position: absolute;
+    z-index: 2;
+    inset: calc(100% + .25rem) 0 auto;
+    max-height: min(18rem, 40dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--surface);
+    border: 1px solid var(--control-border);
+    border-radius: 7px;
+    box-shadow: 0 6px 20px #0002
+}
+
+.customer-options ul {
+    list-style: none;
+    padding: 0;
+    margin: 0
+}
+
+.customer-options li,
+.customer-options p {
+    margin: 0;
+    padding: .5rem .75rem;
+    overflow-wrap: anywhere
+}
+
+.customer-options li {
+    cursor: pointer
+}
+
+.customer-options small {
+    display: block
+}
+
+.customer-options li:hover {
+    background: var(--inset-bg)
+}
+
+.customer-options li[aria-selected="true"] {
+    background: var(--primary-bg);
+    color: var(--primary-text)
+}
+
 .contact-selector select {
     max-width: 100%
 }

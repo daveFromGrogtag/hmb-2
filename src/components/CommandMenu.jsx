@@ -96,7 +96,7 @@ function CommandDialog({ commands, close }) {
       <input ref={input} role="combobox" aria-expanded="true" aria-controls={listId}
         aria-activedescendant={activeId} aria-autocomplete="list" autoComplete="off"
         aria-label={parent ? 'Choose order' : 'Search commands and pages'}
-        placeholder={parent ? 'Find an order by number, customer or reference' : 'Search commands and pages'}
+        placeholder={parent ? 'Order #, customer, job name or client reference' : 'Search commands and pages'}
         value={query} onChange={event => { setQuery(event.target.value); setSelected(null); }} onKeyDown={onKeyDown} />
       <ul role="listbox" id={listId} aria-label={parent ? 'Filtered orders' : 'Commands and pages'}>
         {matches.map((option, i) => (

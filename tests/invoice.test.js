@@ -9,7 +9,7 @@ function group(order, items) {
 }
 
 const first = group({
-  orderNumber: 41, clientReference1: 'PO-100', markupPct: 10, discountPct: 5,
+  orderNumber: 41, clientReference1: 'Store Signs', clientReference2: 'PO-100', markupPct: 10, discountPct: 5,
   taxRate: 8, shippingCost: 4.25, grandTotal: 999, shopNotes: 'Internal only',
 }, [
   { type: 'print', name: 'Signs', description: 'Gloss, 2 sides\n12" wide', width: 12, height: 18,
@@ -43,7 +43,8 @@ test('CSV contains only the included orders, with detail and separate summary ro
   assert.deepEqual(rows.map(row => row.Row), ['Line item', 'Line item', 'Order total', 'Invoice total']);
   const [print, service, order, total] = rows;
   assert.equal(print.Customer, 'Alpha, Inc.');
-  assert.equal(print['Reference 1'], 'PO-100');
+  assert.equal(print['Job Name'], 'Store Signs');
+  assert.equal(print['Client Reference'], 'PO-100');
   assert.equal(print.Description, first.items[0].description);
   assert.equal(print.Size, '12 × 18 in');
   assert.equal(print.Amount, '50');

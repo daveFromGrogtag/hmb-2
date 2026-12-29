@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   addressFromCustomer, applyOrderAddress, customerContacts, customerFromAddress,
-  customerRecord, findDuplicateCustomer, makePrimary, newContact, purchaseOrderBilling,
+  customerOptions, customerRecord, filterCustomerOptions, findDuplicateCustomer, makePrimary, newContact, purchaseOrderBilling,
 } from '../src/lib/customerAddress.js';
 import { emptyOrder } from '../src/lib/orderDefaults.js';
 import { EMPTY_ADDRESS } from '../src/lib/constants.js';
@@ -69,6 +69,35 @@ test('legacy customers use existing contact fields and preserve a different addr
   assert.deepEqual(customerRecord({ ...customer, contacts }).contacts[1], newContact(billing));
   assert.equal(customerContacts({ name: 'Company only' }).length, 1);
   assert.equal(customerContacts({ name: 'Techstyles', contact: 'Robin', address: billing }).length, 1);
+});
+
+test('customer search finds primary and secondary contacts and fills the selected address only', () => {
+  const customer = { id: 'shop', name: 'GROGTAG', contacts: [
+    newContact(billing),
+    { ...newContact(shipping), contact: 'Todd Fulton', company: '', jobTitle: 'Manager', notes: 'Private' },
+  ] };
+  const choices = customerOptions([customer]);
+  assert.deepEqual(choices.map(c => c.label), ['GROGTAG', 'GROGTAG - Todd Fulton']);
+  assert.equal(filterCustomerOptions(choices, 'robin')[0], choices[0]);
+  assert.deepEqual(addressFromCustomer(customer, choices[0].contact), billing);
+  const [match] = filterCustomerOptions(choices, ' fUlToN   grog ');
+  assert.equal(match, choices[1]);
+  assert.equal(filterCustomerOptions(choices, 'morgan@')[0], match);
+  assert.deepEqual(filterCustomerOptions(choices, 'Private'), []);
+  const address = addressFromCustomer(match.customer, match.contact);
+  assert.deepEqual(address, { ...shipping, contact: 'Todd Fulton', company: 'GROGTAG' });
+  assert.equal(applyOrderAddress(emptyOrder(), 'billing', address, match.customer.id).customerId, 'shop');
+});
+
+test('customers with the same name and contacts without names remain selectable', () => {
+  const choices = customerOptions([
+    { id: 'a', name: 'Shop', contacts: [newContact(billing), newContact({ email: 'mail@example.com' }), newContact({ phone: '5551234567' })] },
+    { id: 'b', name: 'Shop', contact: 'Legacy' },
+  ]);
+  assert.equal(new Set(choices.map(c => c.key)).size, 4);
+  assert.equal(filterCustomerOptions(choices, 'legacy')[0].customer.id, 'b');
+  assert.equal(choices[1].label, 'Shop - mail@example.com');
+  assert.equal(filterCustomerOptions(choices, '5551234567')[0].label, 'Shop - (555) 123-4567');
 });
 
 test('billing remains the invoice customer when shipping is filled first or last', () => {

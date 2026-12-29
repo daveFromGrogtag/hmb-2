@@ -6,7 +6,7 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 
 - Authorized-user-only access (Firebase Email/Password Auth + `authorizedUsers/{uid}` allowlist)
 - Sequential order numbers using a Firestore transaction counter
-- Orders with billing/shipping, references, shipping, tracking, due date, FOB, notes, internal shop notes, tax, markup, discount
+- Orders with billing and shipping addresses, job name, client reference, shipping method, tracking, due date, FOB, notes, internal shop notes, tax, markup, discount
 - Print/manufacturing, fulfillment, and service line items
 - Editable production configuration: presses, print modes, qualities, cutters, substrates, laminates, finishing tags
 - Press compatibility for print modes and print qualities
@@ -23,13 +23,15 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 
 Press **Ctrl+K** on Windows or **⌘K** on Mac, or select **Commands** in the sidebar. Type to search pages and actions, use the arrow keys to move, press Enter to select and Esc to close.
 
-On **Orders**, choose an action, then find an order by number, customer or reference. The picker respects your current filters. Use **Back** or Backspace in an empty search to return to the main menu. Inside a saved order, the menu acts on that order directly. You can add a line item, duplicate the order, open either ticket layout, import a CSV or save changes.
+On **Orders**, choose an action, then find an order by number, customer, job name or client reference. The picker respects your current filters. Use **Back** or Backspace in an empty search to return to the main menu. Inside a saved order, the menu acts on that order directly. You can add a line item, duplicate the order, open either ticket layout, import a CSV or save changes.
 
 ## Customers and contacts
 
 Choose **New Customer** in Billing or Shipping on a new or existing order. The form starts with the address already entered, including unsaved changes in the address editor. **Save & Use** creates the customer immediately and fills that address. Click **Save Order** to keep the change on the order.
 
-Billing and shipping can use different customers. Billing determines order history and group invoicing. If you only select a shipping customer, the order links to that customer until you choose a billing customer.
+In **Fill from customer…**, search by company, contact name, email or phone. Choose the company to fill its primary contact, or choose **Company - Contact** to fill that person's saved address and contact details. Use the arrow keys and Enter or click a result.
+
+Billing and shipping can use different customers or different contacts at the same customer. Billing determines order history and group invoicing. If you only select a shipping customer, the order links to that customer until you choose a billing customer.
 
 Open a customer under **Customers** to view the directory. Use **Add Contact** or **Edit Contact** to maintain each person's job title, email, phone, address and notes. Select **Make Primary** and save to change who autofills. To remove the current primary, first make another contact primary. Changes to contacts leave saved order addresses alone. Contact notes and job titles stay in the directory.
 
@@ -68,7 +70,7 @@ Omit `--apply` to preview either direction. On Windows, use `npm.cmd` if PowerSh
 
 ### What gets imported
 
-The script reads status 20 orders and fetches every line before writing. Each order, its active print lines, the normal order number and a receipt in `settings/infigo-<site>-<orderId>` are saved in one transaction. Each site and order ID pair imports once, even if two people run the script or someone deletes the local order. Reruns preserve local edits. Use **Client Reference 1** to find the original order. Manual copies have no storefront link.
+The script reads status 20 orders and fetches every line before writing. Each order, its active print lines, the normal order number and a receipt in `settings/infigo-<site>-<orderId>` are saved in one transaction. Each site and order ID pair imports once, even if two people run the script or someone deletes the local order. Reruns preserve local edits. Use **Job Name** to find the original order. Manual copies have no storefront link.
 
 The importer copies billing and shipping details without creating address book entries. It uses DispatchBy for the due date, falling back to DeliverBy, and links the first HTTPS thumbnail. The image must be accessible to the browser. Cancelled lines are excluded. Orders with no active lines, more than 497 source lines or a non-USD currency are reported and skipped.
 

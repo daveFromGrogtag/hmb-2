@@ -1,5 +1,5 @@
 import { EMPTY_ADDRESS } from './constants.js';
-import { normalizeAddress } from './addressFormat.js';
+import { formatPhone, normalizeAddress, phoneDigits } from './addressFormat.js';
 
 const normalizedName = name => (name || '').trim().replace(/\s+/g, ' ').toLowerCase();
 
@@ -41,8 +41,28 @@ export function customerFromAddress(address) {
   return { name: primary.company || primary.contact, notes: '', contacts: [primary] };
 }
 
-export function addressFromCustomer(customer) {
-  const address = addressFields(customerContacts(customer)[0]);
+export function customerOptions(customers) {
+  return customers.flatMap(customer => customerContacts(customer).map((contact, index) => {
+    const name = customer.name || contact.company || contact.contact || contact.email || 'Unnamed customer';
+    const phone = formatPhone(contact.phone);
+    const person = contact.contact || contact.email || phone || `Contact ${index + 1}`;
+    const label = index === 0 ? name : `${name} - ${person}`;
+    const detail = [index === 0 && contact.contact, contact.email, phone, contact.city]
+      .filter(value => value && (index === 0 || value !== person)).join(' · ');
+    return {
+      key: `${customer.id}:${index}`, customer, contact, label, detail,
+      search: normalizedName([label, detail, phoneDigits(contact.phone)].join(' ')),
+    };
+  }));
+}
+
+export function filterCustomerOptions(options, query) {
+  const terms = normalizedName(query).split(' ');
+  return options.filter(option => terms.every(term => option.search.includes(term)));
+}
+
+export function addressFromCustomer(customer, contact = customerContacts(customer)[0]) {
+  const address = addressFields(contact);
   const name = customer.name || '';
   if (!customer.contacts?.length) address.company = name || address.company;
   else if (!address.company && name !== address.contact) address.company = name;

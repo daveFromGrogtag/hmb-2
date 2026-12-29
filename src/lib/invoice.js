@@ -34,8 +34,8 @@ export function invoiceCsv({ customer, date, groups, totals }) {
   const rows = [];
   for (const { order, items, totals: orderTotals } of groups) {
     const info = {
-      ...header, Order: order.orderNumber, 'Reference 1': order.clientReference1,
-      'Reference 2': order.clientReference2, 'Shipping method': order.shippingMethod,
+      ...header, Order: order.orderNumber, 'Job Name': order.clientReference1,
+      'Client Reference': order.clientReference2, 'Shipping method': order.shippingMethod,
       Tracking: order.trackingNumber,
     };
     for (const item of items) {
@@ -51,7 +51,7 @@ export function invoiceCsv({ customer, date, groups, totals }) {
   rows.push({ ...header, Row: 'Invoice total', ...summaryColumns(totals) });
   return Papa.unparse(rows, {
     columns: [
-      ...Object.keys(header), 'Row', 'Order', 'Reference 1', 'Reference 2', 'Shipping method', 'Tracking',
+      ...Object.keys(header), 'Row', 'Order', 'Job Name', 'Client Reference', 'Shipping method', 'Tracking',
       'Type', 'Item', 'Description', 'SKU', 'Size', 'Quantity', 'Unit', 'Rate', 'Taxable', 'Amount',
       ...Object.keys(summaryColumns(totals)),
     ],

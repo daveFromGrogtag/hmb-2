@@ -119,7 +119,7 @@ export default function OrderCalendar() {
           <p>Orders run from creation through their due date. Select a day for details.</p>
         </div>
         <div className="actions calendar-filters">
-          <input type="search" placeholder="Order, customer or reference" aria-label="Search orders"
+          <input type="search" placeholder="Order #, customer, job name or client reference" aria-label="Search orders"
             value={search} onChange={event => setSearch(event.target.value)} />
           <select aria-label="Filter by order status" value={status} onChange={event => setStatus(event.target.value)}>
             <option value={OPEN_STATUS_FILTER}>Open Statuses</option>

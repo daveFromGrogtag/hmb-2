@@ -117,7 +117,7 @@ function CustomerInvoice({ customer, closing, setClosing }) {
           </div>
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Include</th><th>References</th><th>Tracking</th><th>Items</th><th>Total</th></tr></thead>
+              <thead><tr><th>Include</th><th>Job Name / Client Reference</th><th>Tracking</th><th>Items</th><th>Total</th></tr></thead>
               <tbody>
                 {groups.map(({ order, items, totals }) => (
                   <tr key={order.id}>

@@ -1,26 +1,11 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import AddressFields from './AddressFields';
 import CustomerEditor from './CustomerEditor';
+import CustomerPicker from './CustomerPicker';
 import EditorDialog from './EditorDialog';
 import { EMPTY_ADDRESS } from '../lib/constants';
-import { addressFromCustomer, applyOrderAddress } from '../lib/customerAddress';
+import { addressFromCustomer, applyOrderAddress, customerOptions } from '../lib/customerAddress';
 import { formatPhone, formatPostalCode } from '../lib/addressFormat';
-
-function CustomerPicker({ customers, value = '', onChoose }) {
-  return (
-    <select
-      aria-label="Fill address from customer"
-      value={value}
-      onChange={event => {
-        const customer = customers.find(entry => entry.id === event.target.value);
-        if (customer) onChoose(customer);
-      }}
-    >
-      <option value="">Fill from customer…</option>
-      {customers.map(customer => <option key={customer.id} value={customer.id}>{customer.name}</option>)}
-    </select>
-  );
-}
 
 function NewCustomerButton({ title, onClick }) {
   return <button type="button" className="secondary small" aria-label={`New customer from ${title.toLowerCase()} address`} onClick={onClick}>
@@ -59,13 +44,13 @@ function AddressSummary({ address, title, onEdit, onCreate }) {
   );
 }
 
-function AddressEditor({ title, address, billing, billingCustomerId, customers, onApply, onCancel, onCreate }) {
+function AddressEditor({ title, address, billing, billingCustomerId, options, onApply, onCancel, onCreate }) {
   const titleId = useId();
   const [draft, setDraft] = useState(() => ({ ...(address || EMPTY_ADDRESS) }));
   const [customerId, setCustomerId] = useState(undefined);
 
-  function fillFromCustomer(customer) {
-    setDraft(addressFromCustomer(customer));
+  function fillFromCustomer(customer, contact) {
+    setDraft(addressFromCustomer(customer, contact));
     setCustomerId(customer.id);
   }
 
@@ -82,12 +67,12 @@ function AddressEditor({ title, address, billing, billingCustomerId, customers, 
       }}>
         <div className="section-heading address-heading">
           <h3 id={titleId}>Edit {title} Address</h3>
-          <CustomerPicker customers={customers} onChoose={fillFromCustomer} />
           <NewCustomerButton title={title} onClick={() => onCreate(draft)} />
           {title === 'Shipping' && (
             <button type="button" className="secondary small" onClick={copyBilling}>Same as billing</button>
           )}
         </div>
+        <CustomerPicker title={title} options={options} customerId={customerId} address={draft} onChoose={fillFromCustomer} />
         <AddressFields value={draft} onChange={setDraft} />
         <div className="actions">
           <button type="submit">Apply Address</button>
@@ -102,13 +87,14 @@ export default function OrderAddresses({ order, customers, setOrder, isNew }) {
   const [editing, setEditing] = useState(null);
   const [creating, setCreating] = useState(null);
   const billingId = order.billingCustomerId ?? order.customerId ?? '';
+  const options = useMemo(() => customerOptions(customers), [customers]);
 
   function updateAddress(type, address, customerId) {
     setOrder(current => applyOrderAddress(current, type, address, customerId));
   }
 
-  function fillAddress(type, customer) {
-    updateAddress(type, addressFromCustomer(customer), customer.id);
+  function fillAddress(type, customer, contact) {
+    updateAddress(type, addressFromCustomer(customer, contact), customer.id);
   }
 
   return <>
@@ -129,10 +115,9 @@ export default function OrderAddresses({ order, customers, setOrder, isNew }) {
                 onClick={() => updateAddress(type, { ...order.billing }, billingId)}>Same as billing</button>}
             </div>
           </div>
-          <div className="address-heading">
-            <CustomerPicker customers={customers} value={type === 'billing' ? billingId : order.shippingCustomerId || ''}
-              onChoose={customer => fillAddress(type, customer)} />
-          </div>
+          <CustomerPicker title={title} options={options} address={address}
+            customerId={type === 'billing' ? billingId : order.shippingCustomerId}
+            onChoose={(customer, contact) => fillAddress(type, customer, contact)} />
           <AddressFields value={address} onChange={next => updateAddress(type, next)} />
         </section>;
       })}
@@ -142,7 +127,7 @@ export default function OrderAddresses({ order, customers, setOrder, isNew }) {
       address={order[editing]}
       billing={order.billing}
       billingCustomerId={billingId}
-      customers={customers}
+      options={options}
       onApply={(address, customerId) => {
         updateAddress(editing, address, customerId);
         setEditing(null);

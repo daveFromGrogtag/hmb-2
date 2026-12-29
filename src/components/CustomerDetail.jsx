@@ -116,7 +116,7 @@ function CustomerOrders({ customerId }) {
         <div className="table-wrap">
           <table>
             <thead>
-              <tr><th>Order</th><th>Status</th><th>Reference</th><th>Due</th><th>Total</th></tr>
+              <tr><th>Order</th><th>Status</th><th>Job Name</th><th>Due</th><th>Total</th></tr>
             </thead>
             <tbody>
               {orders.map(order => (

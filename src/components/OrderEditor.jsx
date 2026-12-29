@@ -93,10 +93,11 @@ export default function OrderEditor({ isNew=false }) {
     { label: 'Import CSV', run: openCsvImport },
   ];
   if (!saving) commands.push({ label: 'Save Order', run: saveHeader });
+  const saveButton = <button type="button" onClick={saveHeader} disabled={saving}>{saving ? 'Saving…' : 'Save Order'}</button>;
   return <Layout commands={commands}><div className="page-heading">
     <div><h1>{isNew ? 'New Order' : `Order #${order.orderNumber}`}</h1><p>{isNew ? 'Save the order before adding line items.' : `${items.length} line item${items.length===1?'':'s'}`}</p></div>
     <div className="actions">
-      <button onClick={saveHeader} disabled={saving}>{saving?'Saving…':'Save Order'}</button>
+      {saveButton}
       {!isNew && <>
         <TicketLinks orderId={orderId} />
         <button className="secondary" disabled={duplicating} onClick={duplicateThisOrder}>{duplicating ? 'Duplicating…' : 'Duplicate Order'}</button>
@@ -105,7 +106,7 @@ export default function OrderEditor({ isNew=false }) {
     </div>
   </div>
 
-    <section className="card"><h2>Order Details</h2><div className="form-grid"><label>Status<select value={order.status} onChange={e=>set('status',e.target.value)}>{ORDER_STATUSES.map(x=><option key={x}>{x}</option>)}</select></label><label>Due Date<input type="date" value={order.dueDate||''} onChange={e=>set('dueDate',e.target.value)}/></label><label>Client Reference 1<input value={order.clientReference1||''} onChange={e=>set('clientReference1',e.target.value)}/></label><label>Client Reference 2<input value={order.clientReference2||''} onChange={e=>set('clientReference2',e.target.value)}/></label><label>FOB<input value={order.fob||''} onChange={e=>set('fob',e.target.value)}/></label><label>Tracking Number<input value={order.trackingNumber||''} onChange={e=>set('trackingNumber',e.target.value)}/></label><label>Shipping Method<input value={order.shippingMethod||''} onChange={e=>set('shippingMethod',e.target.value)}/></label><label>Shipping Cost<input type="number" step="0.01" value={order.shippingCost||0} onChange={e=>set('shippingCost',e.target.value)}/></label></div></section>
+    <section className="card"><h2>Order Details</h2><div className="form-grid"><label>Status<select value={order.status} onChange={e=>set('status',e.target.value)}>{ORDER_STATUSES.map(x=><option key={x}>{x}</option>)}</select></label><label>Due Date<input type="date" value={order.dueDate||''} onChange={e=>set('dueDate',e.target.value)}/></label><label>Job Name<input value={order.clientReference1||''} onChange={e=>set('clientReference1',e.target.value)}/></label><label>Client Reference<input value={order.clientReference2||''} onChange={e=>set('clientReference2',e.target.value)}/></label><label>FOB<input value={order.fob||''} onChange={e=>set('fob',e.target.value)}/></label><label>Tracking Number<input value={order.trackingNumber||''} onChange={e=>set('trackingNumber',e.target.value)}/></label><label>Shipping Method<input value={order.shippingMethod||''} onChange={e=>set('shippingMethod',e.target.value)}/></label><label>Shipping Cost<input type="number" step="0.01" value={order.shippingCost||0} onChange={e=>set('shippingCost',e.target.value)}/></label></div></section>
 
     {order.infigo && <section className="card">
       <strong>Infigo · {order.infigo.site} #{order.infigo.orderId}</strong>
@@ -135,6 +136,7 @@ export default function OrderEditor({ isNew=false }) {
       <div className="table-wrap"><table><thead><tr><th>Type</th><th>Name</th><th>Status</th><th>Qty / Hours</th><th>Cost</th><th>Taxable</th><th></th></tr></thead><tbody>{items.map(item=><tr key={item.id}><td>{item.type}</td><td><div className="line-item-display"><LineItemThumbnail src={item.thumbnail}/><div><strong>{item.name}</strong>{item.description&&<small className="block">{item.description}</small>}</div></div></td><td><span className="status">{item.status}</span></td><td>{item.type==='service'?`${item.hours} hr`:item.quantity}</td><td>{money(item.totalCost)}</td><td>{item.taxable?'Yes':'No'}</td><td className="row-actions"><button className="link-button" onClick={()=>{setEditingItem(item);setShowItemEditor(true)}}>Edit</button><button className="link-button" onClick={()=>duplicateLineItem(orderId,item)}>Duplicate</button><button className="link-button danger-text" onClick={()=>confirm('Delete line item?')&&removeLineItem(orderId,item.id)}>Delete</button></td></tr>)}</tbody></table></div>
       <div className="totals"><div><span>Line items</span><strong>{money(totals.subtotal)}</strong></div><div><span>Markup</span><strong>{money(totals.markup)}</strong></div><div><span>Discount</span><strong>-{money(totals.discount)}</strong></div><div><span>Tax</span><strong>{money(totals.tax)}</strong></div>{!!totals.adjustment && <div><span>Infigo adjustment</span><strong>{money(totals.adjustment)}</strong></div>}<div><span>Total before shipping</span><strong>{money(totals.totalBeforeShipping)}</strong></div><div><span>Shipping</span><strong>{money(totals.shipping)}</strong></div><div className="grand"><span>Grand Total</span><strong>{money(totals.grandTotal)}</strong></div></div>
     </section>}
+    {!isNew && saveButton}
     {showItemEditor && <LineItemEditor item={editingItem} config={config} laborRate={laborRate} onSave={saveItem} onCancel={()=>{setShowItemEditor(false);setEditingItem(null)}}/>}
     {showCsvImport && <LineItemCsvImport onImport={importItems} onCancel={() => setShowCsvImport(false)} />}
   </Layout>;
