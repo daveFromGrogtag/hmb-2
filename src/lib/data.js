@@ -2,6 +2,7 @@ import {
   addDoc, collection, deleteDoc, doc, getCountFromServer, getDoc, getDocs, getDocsFromServer, onSnapshot,
   orderBy, query, runTransaction, serverTimestamp, setDoc, updateDoc, where, writeBatch
 } from 'firebase/firestore';
+import { newOrderData, reserveOrderNumber, writeOrderWithItems } from './orderWrites';
 import { auth, db } from './firebase';
 import { onAuthStateChanged } from 'firebase/auth';
 import { MAX_CSV_LINE_ITEMS } from './constants';
@@ -123,28 +124,8 @@ export function subscribeConfig(callback) {
   return authSnapshot(() => onSnapshot(query(collections.config, orderBy('name')), snap => callback(snap.docs.map(d => ({ id: d.id, ...d.data() })))));
 }
 
-async function reserveOrderNumber(transaction) {
-  const ref = doc(db, 'counters', 'orders');
-  const snap = await transaction.get(ref);
-  const next = (snap.exists() ? Number(snap.data().current || 0) : 0) + 1;
-  transaction.set(ref, { current: next }, { merge: true });
-  return next;
-}
-
 export async function nextOrderNumber() {
-  return runTransaction(db, reserveOrderNumber);
-}
-
-function newOrderData(order, orderNumber) {
-  return {
-    ...order,
-    orderNumber,
-    lineItemCount: 0,
-    subtotal: 0,
-    grandTotal: 0,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
+  return runTransaction(db, transaction => reserveOrderNumber(transaction, db));
 }
 
 export async function createOrder(order) {
@@ -171,23 +152,10 @@ export async function createUniqueOrderWithLineItems(id, items, makeOrder) {
   return runTransaction(db, async transaction => {
     const existing = await transaction.get(ref);
     if (existing.exists()) return { id, orderNumber: existing.data().orderNumber, alreadyExists: true };
-    const orderNumber = await reserveOrderNumber(transaction);
+    const orderNumber = await reserveOrderNumber(transaction, db);
     writeOrderWithItems(transaction, ref, orderNumber, makeOrder(orderNumber), items);
     return { id, orderNumber, alreadyExists: false };
   });
-}
-
-function writeOrderWithItems(writer, ref, orderNumber, order, items) {
-  const totals = calculateOrderTotals(order, items);
-  const timestamp = serverTimestamp();
-  writer.set(ref, {
-    ...newOrderData(order, orderNumber),
-    lineItemCount: items.length,
-    subtotal: totals.subtotal,
-    grandTotal: totals.grandTotal,
-  });
-  const lineItems = collection(ref, 'lineItems');
-  items.forEach(item => writer.set(doc(lineItems), { ...item, createdAt: timestamp, updatedAt: timestamp }));
 }
 
 export async function getOrder(id) {
@@ -263,7 +231,7 @@ export function subscribeOrdersWithLineItems(callback, onError, includeOrder = (
 }
 
 export async function saveOrder(id, values) {
-  const { lineItemCount, subtotal, grandTotal, ...fields } = values;
+  const { lineItemCount, subtotal, grandTotal, infigo, ...fields } = values;
   await updateDoc(doc(db, 'orders', id), { ...fields, updatedAt: serverTimestamp() });
 }
 
@@ -319,7 +287,7 @@ export async function syncOrderSummary(orderId, totals, lineItemCount) {
 }
 
 export async function duplicateOrder(sourceOrder, items) {
-  const { id, orderNumber, createdAt, updatedAt, ...copy } = sourceOrder;
+  const { id, orderNumber, createdAt, updatedAt, infigo, infigoAdjustment, ...copy } = sourceOrder;
   if (!items) {
     const snap = await getDocsFromServer(collection(db, 'orders', id, 'lineItems'));
     items = snap.docs.map(item => item.data());

@@ -179,6 +179,7 @@ function InvoicePreview({ invoice }) {
         <div><span>Markup</span><strong>{money(totals.markup)}</strong></div>
         <div><span>Discount</span><strong>{money(-totals.discount || 0)}</strong></div>
         <div><span>Tax</span><strong>{money(totals.tax)}</strong></div>
+        {totals.adjustment != null && <div><span>Infigo adjustment</span><strong>{money(totals.adjustment)}</strong></div>}
         <div><span>Shipping</span><strong>{money(totals.shipping)}</strong></div>
         <div className="grand"><strong>Invoice total</strong><strong>{money(totals.grandTotal)}</strong></div>
       </div>
@@ -222,6 +223,7 @@ function InvoiceOrder({ group }) {
         {totals.markup !== 0 && <span>Markup {money(totals.markup)}</span>}
         {totals.discount !== 0 && <span>Discount {money(-totals.discount)}</span>}
         {totals.tax !== 0 && <span>Tax {money(totals.tax)}</span>}
+        {!!totals.adjustment && <span>Infigo adjustment {money(totals.adjustment)}</span>}
         {totals.shipping !== 0 && <span>Shipping {money(totals.shipping)}</span>}
         <strong>Order total {money(totals.grandTotal)}</strong>
       </div>

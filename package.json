@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "infigo": "node --env-file-if-exists=.env --env-file-if-exists=.env.infigo scripts/infigo.js",
     "dev": "astro dev",
     "pub": "astro dev --host",
     "build": "astro build",

@@ -15,7 +15,8 @@ export function calculateOrderTotals(order, items) {
   const taxableAfterAdjustments = roundMoney(afterDiscount * taxableShare);
   const tax = roundMoney(taxableAfterAdjustments * (Number(order.taxRate || 0) / 100));
   const shipping = roundMoney(order.shippingCost || 0);
-  const totalBeforeShipping = roundMoney(afterDiscount + tax);
+  const adjustment = roundMoney(order.infigoAdjustment);
+  const totalBeforeShipping = roundMoney(afterDiscount + tax + adjustment);
   const grandTotal = roundMoney(totalBeforeShipping + shipping);
-  return { subtotal, markup, afterMarkup, discount, afterDiscount, taxableSubtotal, tax, shipping, totalBeforeShipping, grandTotal };
+  return { subtotal, markup, afterMarkup, discount, afterDiscount, taxableSubtotal, tax, adjustment, shipping, totalBeforeShipping, grandTotal };
 }

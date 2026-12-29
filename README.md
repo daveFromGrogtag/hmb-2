@@ -19,6 +19,64 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 - Firestore security rules
 - GitHub Pages Actions deployment workflow
 
+## Infigo storefront sync
+
+Run the sync from a team member's computer with internet access. GitHub Pages and the existing Firebase rules stay in place. The site never needs an Infigo key. The script runs once per invocation.
+
+### First run
+
+1. Use Node.js 22.12+ and run `npm ci` if dependencies are missing. Set up the project's normal Firebase `.env` as described below.
+2. From the project folder in PowerShell, create any missing local files.
+
+   ```powershell
+   if (!(Test-Path .env.infigo)) { Copy-Item .env.infigo.example .env.infigo }
+   if (!(Test-Path infigo.local.json)) { Copy-Item infigo.example.json infigo.local.json }
+   ```
+
+3. In `.env.infigo`, enter your allowlisted Firebase email and password and the raw Pangaea API key. Quote values containing spaces or `#`. The script uses the key as the Basic username with an empty password. Both local files are ignored by Git. Keep secrets out of `PUBLIC_` variables, example files and GitHub Pages.
+4. Check the production names in `infigo.local.json` against **Production Setup**. To add storefronts, add entries to `sites` with a unique lowercase `id`, the HTTPS `origin` without a path, and a `keyEnv` such as `INFIGO_SECOND_KEY` that you set in `.env.infigo`. Use the same stable IDs on every computer. Register each storefront only once.
+5. Run `npm run infigo` to preview. Check the Firebase project, order numbers and review warnings before applying changes.
+
+| Command | Effect |
+| --- | --- |
+| `npm run infigo` | Preview both directions without Firestore writes or Infigo POSTs |
+| `npm run infigo -- import --apply` | Add new open orders to the main list |
+| `npm run infigo -- complete --apply` | Send eligible local shipments to Infigo |
+| `npm run infigo -- --apply` | Import and send shipments in one run |
+
+Omit `--apply` to preview either direction. On Windows, use `npm.cmd` if PowerShell blocks the npm script.
+
+### What gets imported
+
+The script reads status 20 orders and fetches every line before writing. Each order, its active print lines, the normal order number and a receipt in `settings/infigo-<site>-<orderId>` are saved in one transaction. Each site and order ID pair imports once, even if two people run the script or someone deletes the local order. Reruns preserve local edits. Use **Client Reference 1** to find the original order. Manual copies have no storefront link.
+
+The importer copies billing and shipping details without creating address book entries. It uses DispatchBy for the due date, falling back to DeliverBy, and links the first HTTPS thumbnail. The image must be accessible to the browser. Cancelled lines are excluded. Orders with no active lines, more than 497 source lines or a non-USD currency are reported and skipped.
+
+The importer uses pre-tax line subtotals and shipping when available and converts order-level discounts and tax to effective percentages. Any remaining difference from Infigo's order total appears as an editable fixed adjustment and a shop note. Review it before invoicing.
+
+### Production rules
+
+Edit the ordered `rules` array in `infigo.local.json`. Combine `skuSuffix`, `skuContains` and `attribute` conditions and optionally limit a rule to one `site` ID. All conditions on a rule must match. SKU and attribute matches ignore case and surrounding spaces. Attribute matching checks the named attribute's entire `Values` list for matching `Content`. Later rules override only the fields they set.
+
+For example, `-basi` sets GT Vinyl, 2.5 × 3.5 inches and Canon Colorado. The Repositionable Vinyl option changes the substrate. Soft Touch Estate Label sets the Soft Touch laminate. Width and height default to `Catfish_ME_Width` and `Catfish_ME_Height` in inches. The script leaves missing or ambiguous production selections blank and flags them in the preview and shop notes. Rule changes affect new imports. Correct existing lines in the order editor.
+
+To assign a cutter, print mode or print quality, add their **Production Setup** names to an existing rule's `set` object or add a separate rule like this one.
+
+```json
+{
+  "skuSuffix": "-basi",
+  "set": { "cutter": "Graphtec", "printMode": "4/0", "printQuality": "High Quality" }
+}
+```
+
+All three fields are optional. The importer checks print modes and qualities against the final press after all matching rules have run. An incompatible selection stays blank and triggers a warning. Run `npm run infigo -- import` to preview the selections for new orders.
+
+### Completing orders
+
+Save the tracking number and set the order to **shipped** or **closed**. Run the completion command or the full sync. The script verifies the remote order GUID and existing tracking, then posts tracking, shipped (30) and complete (40) in sequence. The local status stays unchanged. Refresh the editor to see the result. Further local changes to a completed order stay local.
+
+On a failed step, the script stops that order, continues with the others and exits with a nonzero status. Resolve any tracking conflicts before retrying. Reruns read the current remote state, including orders already shipped and absent from the open list. If a process was interrupted, its claim expires after five minutes.
+
 ## Group invoices
 
 Open **Group Invoice** from the sidebar or a customer profile. All shipped orders linked to that customer start checked. Uncheck any orders to leave them for later. The preview and CSV calculate tax, markup, discount and shipping separately for each order.

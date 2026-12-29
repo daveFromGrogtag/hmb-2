@@ -1,0 +1,23 @@
+{
+  "sites": [
+    {
+      "id": "pangaea",
+      "origin": "https://pangaea.infigosoftware.com",
+      "keyEnv": "INFIGO_PANGAEA_KEY"
+    }
+  ],
+  "rules": [
+    {
+      "skuSuffix": "-basi",
+      "set": { "substrate": "GT Vinyl", "width": 2.5, "height": 3.5, "press": "Canon Colorado" }
+    },
+    {
+      "attribute": { "name": "Options", "content": "Repositionable Vinyl" },
+      "set": { "substrate": "Repositionable Vinyl" }
+    },
+    {
+      "attribute": { "name": "Options", "content": "Soft Touch Estate Label" },
+      "set": { "laminate": "Soft Touch" }
+    }
+  ]
+}

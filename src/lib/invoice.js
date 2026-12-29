@@ -6,6 +6,7 @@ export function invoiceTotals(groups) {
   const sum = key => roundMoney(groups.reduce((total, group) => total + group.totals[key], 0));
   return {
     subtotal: sum('subtotal'), markup: sum('markup'), discount: sum('discount'),
+    ...(groups.some(g => g.totals.adjustment) && { adjustment: sum('adjustment') }),
     tax: sum('tax'), shipping: sum('shipping'), grandTotal: sum('grandTotal'),
   };
 }
@@ -23,6 +24,7 @@ export function invoiceLine(item) {
 function summaryColumns(totals) {
   return {
     Subtotal: totals.subtotal, Markup: totals.markup, Discount: -totals.discount,
+    ...(totals.adjustment != null && { 'Infigo adjustment': totals.adjustment }),
     Tax: totals.tax, Shipping: totals.shipping, Total: totals.grandTotal,
   };
 }
