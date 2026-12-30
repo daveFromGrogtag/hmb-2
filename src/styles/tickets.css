@@ -23,13 +23,22 @@
     background: white
 }
 
-.ticket header,
-.packing header {
+.order-cover,
+.ticket {
+    line-height: 1.35
+}
+
+.ticket {
+    font-size: 11pt
+}
+
+.print-root header {
     border-bottom: 3px solid #111;
     padding-bottom: .15in;
     margin-bottom: .2in
 }
 
+.order-cover header,
 .ticket header {
     display: flex;
     justify-content: space-between;
@@ -38,87 +47,180 @@
     break-after: avoid
 }
 
-.ticket header > div {
-    min-width: 0
+.order-cover header {
+    margin-bottom: 0
 }
 
-.ticket h1,
-.ticket h2,
-.ticket p,
-.ticket dl,
-.ticket dd {
+.order-cover :is(h1, h2, p),
+.ticket :is(h1, h2, p),
+.ticket-fields,
+.ticket-fields dd {
     margin: 0
 }
 
-.ticket h2 {
-    margin-top: .15in
+.order-cover h1 {
+    font-size: 24pt
 }
 
+.order-cover h2 {
+    font-size: 15pt
+}
+
+.ticket-label,
+.ticket h1 {
+    font-size: 10pt;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase
+}
+
+.cover-due {
+    flex: none;
+    text-align: right
+}
+
+.cover-due strong {
+    font-size: 17pt
+}
+
+.ticket h2 {
+    margin-block: .04in;
+    font-size: 19pt
+}
+
+.ticket p {
+    margin-top: .08in
+}
+
+.ticket-address,
 .ticket p,
-.ticket dd {
+.ticket-fields dd {
     white-space: pre-wrap
 }
 
-.ticket-grid > div {
-    display: grid;
-    grid-template-columns: 1.35in minmax(0, 1fr);
-    column-gap: .18in;
-    padding-block: .04in;
-    break-inside: avoid
+.order-cover h3,
+.ticket h3 {
+    margin: .19in 0 .04in;
+    padding-bottom: .035in;
+    border-bottom: 1.5px solid #222;
+    font-size: 12pt;
+    break-after: avoid
 }
 
-.ticket-grid dt {
-    font-weight: 700;
-    border-bottom: 1px solid #ddd
+.order-cover {
+    font-size: 10pt
 }
 
-.condensed .ticket {
-    break-inside: avoid;
-    font-size: 10pt;
-    line-height: 1.25;
-    padding-block: .1in;
-    border-bottom: 1px dashed #777
+.order-cover table {
+    font-size: 9.5pt;
+    font-variant-numeric: tabular-nums
 }
 
-.condensed header {
-    border: 0;
-    padding: 0;
-    margin-bottom: .05in
+.order-cover :is(th, td) {
+    padding: .04in .06in;
+    border-color: #bbb
 }
 
-.condensed h1 {
-    font-size: 11pt
+.order-cover th {
+    color: #333;
+    font-size: 8pt;
+    white-space: nowrap
 }
 
-.condensed h2 {
-    font-size: 13pt;
-    margin-top: .04in
+.order-cover :is(th, td):nth-child(2) {
+    width: 34%;
+    font-weight: 600
 }
 
-.condensed .line-item-thumbnail {
-    max-width: .8in;
-    max-height: .8in
-}
-
-.condensed .ticket-grid {
+.ticket-fields.columns {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     column-gap: .2in
 }
 
-.condensed .ticket-grid > div {
-    grid-template-columns: 1in minmax(0, 1fr);
-    column-gap: .08in;
-    padding-block: .012in
+.ticket-fields > div {
+    display: grid;
+    grid-template-columns: 1.35in minmax(0, 1fr);
+    column-gap: .1in;
+    padding-block: .055in;
+    border-bottom: 1px solid #ddd;
+    break-inside: avoid
 }
 
-.ticket-grid .ticket-note {
-    break-inside: auto;
-    grid-column: 1 / -1
+.ticket-fields dt {
+    font-weight: 600
 }
 
+.condensed .ticket {
+    break-inside: avoid;
+    font-size: 9pt;
+    line-height: 1.15;
+    padding-block: .055in;
+    border-bottom: 1px dashed #777
+}
+
+.condensed .ticket header {
+    border: 0;
+    padding: 0;
+    margin-bottom: 0;
+    gap: .1in
+}
+
+.condensed h1 {
+    display: inline-block;
+    margin-right: .12in;
+    font-size: 9pt;
+    letter-spacing: .025em
+}
+
+.condensed h2 {
+    display: inline-block;
+    margin: 0;
+    font-size: 11pt
+}
+
+.condensed p {
+    margin: 0
+}
+
+.condensed h3 {
+    display: flex;
+    align-items: center;
+    gap: .08in;
+    margin: .035in 0 .01in;
+    padding: 0;
+    border: 0;
+    font-size: 9.5pt
+}
+
+.condensed h3::after {
+    content: '';
+    flex: 1;
+    border-top: 1px solid #888
+}
+
+.condensed .line-item-thumbnail {
+    max-width: .65in;
+    max-height: .65in
+}
+
+.condensed .ticket-fields:not(.columns) {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: .2in
+}
+
+.condensed .ticket-fields > div {
+    flex: 1 1 auto;
+    grid-template-columns: .95in minmax(0, 1fr);
+    column-gap: .05in;
+    padding: 0;
+    border: 0
+}
+
+.order-cover tr,
 .packing tr,
-.signature {
+.packing-confirmation {
     break-inside: avoid
 }
 

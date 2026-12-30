@@ -13,6 +13,10 @@ function FormattedInput({ value, format, normalize, onChange, type = 'text' }) {
   return <input type={type} value={draft ?? format(value)} onChange={edit} onBlur={() => setDraft(null)} />;
 }
 
+export function PhoneInput({ value, onChange }) {
+  return <FormattedInput type="tel" value={value} format={formatPhone} normalize={phoneDigits} onChange={onChange} />;
+}
+
 export default function AddressFields({ value, onChange, directory = false }) {
   const set = (k,v)=>onChange({...value,[k]:v});
   return <div className="form-grid address-grid">
@@ -28,8 +32,7 @@ export default function AddressFields({ value, onChange, directory = false }) {
       onChange={code => set('postalCode', code)} /></label>
     <label>Country<input value={value.country||''} onChange={e=>set('country',e.target.value)}/></label>
     <label>Email<input value={value.email||''} onChange={e=>set('email',e.target.value)}/></label>
-    <label>Phone<FormattedInput type="tel" value={value.phone} format={formatPhone}
-      normalize={phoneDigits} onChange={phone => set('phone', phone)} /></label>
+    <label>Phone<PhoneInput value={value.phone} onChange={phone => set('phone', phone)} /></label>
     {directory && <label className="span-2">Contact notes<textarea value={value.notes||''} onChange={e=>set('notes',e.target.value)}/></label>}
   </div>;
 }

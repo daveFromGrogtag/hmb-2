@@ -5,6 +5,7 @@ import {
 } from '../src/lib/addressFormat.js';
 import { addressFromCustomer, customerFromAddress, customerRecord, newContact } from '../src/lib/customerAddress.js';
 import { newOrderData } from '../src/lib/orderWrites.js';
+import { emptyOrder } from '../src/lib/orderDefaults.js';
 
 test('phone numbers display ten digits followed by every extension digit', () => {
   assert.equal(formatPhone('5035550100'), '(503) 555-0100');
@@ -41,6 +42,18 @@ test('new and edited orders store clean addresses and status changes do not repl
   }
   assert.equal(order.billing.postalCode, '01234-0001');
   assert.deepEqual(normalizeOrderAddresses({ status: 'closed' }), { status: 'closed' });
+});
+
+test('approver details belong to the order and stay separate from billing and shipping', () => {
+  const order = emptyOrder();
+  assert.deepEqual(order.approverContact, { name: '', phone: '', email: '' });
+  order.approverContact = { name: 'Sam Lee', phone: '5035550199', email: 'sam@example.com' };
+  const created = newOrderData({ ...order, billing, shipping }, 12);
+  assert.deepEqual(created.approverContact, order.approverContact);
+  const edited = normalizeOrderAddresses({ ...created, approverContact: { ...order.approverContact, phone: '' } });
+  assert.equal(edited.approverContact.phone, '');
+  assert.deepEqual(edited.billing, created.billing);
+  assert.deepEqual(edited.shipping, created.shipping);
 });
 
 test('customer writes normalize every contact, the primary fields and autofill from older records', () => {

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
 import TicketLinks from './TicketLinks';
 import OrderAddresses from './OrderAddresses';
+import OrderApprover from './OrderApprover';
 import LineItemCsvImport from './LineItemCsvImport';
 import LineItemEditor from './LineItemEditor';
 import LineItemThumbnail from './LineItemThumbnail';
@@ -106,7 +107,37 @@ export default function OrderEditor({ isNew=false }) {
     </div>
   </div>
 
-    <section className="card"><h2>Order Details</h2><div className="form-grid"><label>Status<select value={order.status} onChange={e=>set('status',e.target.value)}>{ORDER_STATUSES.map(x=><option key={x}>{x}</option>)}</select></label><label>Due Date<input type="date" value={order.dueDate||''} onChange={e=>set('dueDate',e.target.value)}/></label><label>Job Name<input value={order.clientReference1||''} onChange={e=>set('clientReference1',e.target.value)}/></label><label>Client Reference<input value={order.clientReference2||''} onChange={e=>set('clientReference2',e.target.value)}/></label><label>FOB<input value={order.fob||''} onChange={e=>set('fob',e.target.value)}/></label><label>Tracking Number<input value={order.trackingNumber||''} onChange={e=>set('trackingNumber',e.target.value)}/></label><label>Shipping Method<input value={order.shippingMethod||''} onChange={e=>set('shippingMethod',e.target.value)}/></label><label>Shipping Cost<input type="number" step="0.01" value={order.shippingCost||0} onChange={e=>set('shippingCost',e.target.value)}/></label></div></section>
+    <div className="two-col order-detail-cards">
+      <section className="card">
+        <h2>Order Details</h2>
+        <div className="form-grid">
+          <label>Status
+            <select value={order.status} onChange={e => set('status', e.target.value)}>
+              {ORDER_STATUSES.map(status => <option key={status}>{status}</option>)}
+            </select>
+          </label>
+          <label>Due Date<input type="date" value={order.dueDate || ''} onChange={e => set('dueDate', e.target.value)} /></label>
+          <label className="span-2">Job Name<input value={order.clientReference1 || ''} onChange={e => set('clientReference1', e.target.value)} /></label>
+          <label>Client Reference<input value={order.clientReference2 || ''} onChange={e => set('clientReference2', e.target.value)} /></label>
+          <label>FOB<input value={order.fob || ''} onChange={e => set('fob', e.target.value)} /></label>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Shipping Details</h2>
+        <div className="form-grid">
+          <label>Shipping Method<input value={order.shippingMethod || ''} onChange={e => set('shippingMethod', e.target.value)} /></label>
+          <label>Shipping Cost<input type="number" step="0.01" value={order.shippingCost ?? 0} onChange={e => set('shippingCost', e.target.value)} /></label>
+          <label className="span-2">Tracking Number<input value={order.trackingNumber || ''} onChange={e => set('trackingNumber', e.target.value)} /></label>
+          <label className="span-2">Order Packaging and Handling
+            <textarea value={order.packagingNotes || ''} onChange={e => set('packagingNotes', e.target.value)}
+              placeholder="Enter packaging and handling instructions" />
+          </label>
+        </div>
+      </section>
+    </div>
+
+    <OrderApprover contact={order.approverContact} onApply={contact => set('approverContact', contact)} />
 
     {order.infigo && <section className="card">
       <strong>Infigo · {order.infigo.site} #{order.infigo.orderId}</strong>

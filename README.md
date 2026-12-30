@@ -15,7 +15,7 @@ Static Astro + React order/job tracker backed by Firebase Authentication and Clo
 - Order filtering/sorting
 - Printable group invoices and CSV downloads for a customer's shipped orders
 - Edit, duplicate, and delete line items and orders
-- Full and condensed job tickets with line-item thumbnails and a separate packing slip with signature box
+- Full and condensed job tickets with an order cover sheet, numbered line-item table, production details and thumbnails. The separate packing slip excludes internal instructions and approver details.
 - Firestore security rules
 - GitHub Pages Actions deployment workflow
 
