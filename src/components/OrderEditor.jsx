@@ -3,10 +3,12 @@ import Layout from './Layout';
 import TicketLinks from './TicketLinks';
 import OrderAddresses from './OrderAddresses';
 import OrderApprover from './OrderApprover';
+import OrderActionIcon from './OrderActionIcon';
 import LineItemCsvImport from './LineItemCsvImport';
 import LineItemEditor from './LineItemEditor';
 import LineItemThumbnail from './LineItemThumbnail';
 import { emptyOrder } from '../lib/orderDefaults';
+import { formatPrintSquareFeet } from '../lib/estimator';
 import { orderCommands } from '../lib/commands';
 import { ORDER_STATUSES } from '../lib/constants';
 import { addLineItem, addLineItems, createOrder, deleteOrder, duplicateLineItem, duplicateOrder, getOrder, getShopSettings, removeLineItem, saveLineItem, saveOrder, subscribeConfig, subscribeCustomers, subscribeLineItems, syncOrderSummary } from '../lib/data';
@@ -164,7 +166,51 @@ export default function OrderEditor({ isNew=false }) {
         </div>
       </div>
       {importedCount > 0 && <p role="status">Imported {importedCount} line {importedCount === 1 ? 'item' : 'items'}.</p>}
-      <div className="table-wrap"><table><thead><tr><th>Type</th><th>Name</th><th>Status</th><th>Qty / Hours</th><th>Cost</th><th>Taxable</th><th></th></tr></thead><tbody>{items.map(item=><tr key={item.id}><td>{item.type}</td><td><div className="line-item-display"><LineItemThumbnail src={item.thumbnail}/><div><strong>{item.name}</strong>{item.description&&<small className="block">{item.description}</small>}</div></div></td><td><span className="status">{item.status}</span></td><td>{item.type==='service'?`${item.hours} hr`:item.quantity}</td><td>{money(item.totalCost)}</td><td>{item.taxable?'Yes':'No'}</td><td className="row-actions"><button className="link-button" onClick={()=>{setEditingItem(item);setShowItemEditor(true)}}>Edit</button><button className="link-button" onClick={()=>duplicateLineItem(orderId,item)}>Duplicate</button><button className="link-button danger-text" onClick={()=>confirm('Delete line item?')&&removeLineItem(orderId,item.id)}>Delete</button></td></tr>)}</tbody></table></div>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th><th>Name</th><th>Status</th><th>Qty / Hours</th>
+              <th title="Total square feet including bleed for all copies">Total sq ft</th>
+              <th>Cost</th><th>Taxable</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map(item => (
+              <tr key={item.id}>
+                <td>{item.type}</td>
+                <td>
+                  <div className="line-item-display">
+                    <LineItemThumbnail src={item.thumbnail} />
+                    <div><strong>{item.name}</strong>{item.description && <small className="block">{item.description}</small>}</div>
+                  </div>
+                </td>
+                <td><span className="status">{item.status}</span></td>
+                <td>{item.type === 'service' ? `${item.hours} hr` : item.quantity}</td>
+                <td>{formatPrintSquareFeet(item)}</td>
+                <td>{money(item.totalCost)}</td>
+                <td>{item.taxable ? 'Yes' : 'No'}</td>
+                <td>
+                  <div className="order-actions" role="group" aria-label={`Actions for ${item.name}`}>
+                    <button type="button" className="secondary" aria-label="Edit"
+                      onClick={() => { setEditingItem(item); setShowItemEditor(true); }}>
+                      <OrderActionIcon name="edit" />
+                    </button>
+                    <button type="button" className="secondary" aria-label="Duplicate"
+                      onClick={() => duplicateLineItem(orderId, item)}>
+                      <OrderActionIcon name="duplicate" />
+                    </button>
+                    <button type="button" className="secondary danger-text" aria-label="Delete"
+                      onClick={() => confirm('Delete line item?') && removeLineItem(orderId, item.id)}>
+                      <OrderActionIcon name="delete" />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
       <div className="totals"><div><span>Line items</span><strong>{money(totals.subtotal)}</strong></div><div><span>Markup</span><strong>{money(totals.markup)}</strong></div><div><span>Discount</span><strong>-{money(totals.discount)}</strong></div><div><span>Tax</span><strong>{money(totals.tax)}</strong></div>{!!totals.adjustment && <div><span>Infigo adjustment</span><strong>{money(totals.adjustment)}</strong></div>}<div><span>Total before shipping</span><strong>{money(totals.totalBeforeShipping)}</strong></div><div><span>Shipping</span><strong>{money(totals.shipping)}</strong></div><div className="grand"><span>Grand Total</span><strong>{money(totals.grandTotal)}</strong></div></div>
     </section>}
     {!isNew && saveButton}

@@ -1,0 +1,8 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import QuickOrderStatus from '../../../components/QuickOrderStatus.jsx';
+import '../../../styles/quickOrderStatus.css';
+---
+<BaseLayout title="Update Order Status">
+    <QuickOrderStatus client:only="react" />
+</BaseLayout>

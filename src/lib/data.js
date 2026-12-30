@@ -45,6 +45,14 @@ export function subscribeOrders(callback, onError) {
   }, onError));
 }
 
+export function subscribeOrder(id, callback, onError) {
+  return authSnapshot(() => onSnapshot(doc(collections.orders, id), { includeMetadataChanges: true }, snap => {
+    // Keep the last confirmed status visible while a write is pending.
+    if (snap.metadata.hasPendingWrites) return;
+    callback(snap.exists() ? { ...snap.data(), id: snap.id } : null, snap.metadata);
+  }, onError));
+}
+
 export function subscribeCustomers(callback, onError) {
   return authSnapshot(() => onSnapshot(query(collections.customers, orderBy('name')), snap => {
     callback(snap.docs.map(d => ({ ...d.data(), id: d.id })));

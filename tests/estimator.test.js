@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { estimatePrintItem, quotePrintItem } from '../src/lib/estimator.js';
+import { estimatePrintItem, formatPrintSquareFeet, printSquareFeet, quotePrintItem } from '../src/lib/estimator.js';
 import { LINE_ITEM_DEFAULTS } from '../src/lib/lineItemDefaults.js';
 import { calculateOrderTotals } from '../src/lib/money.js';
 
@@ -15,6 +15,26 @@ const input = {
   quantity: '7', pressId: 'press', substrateId: 'material', finishingTagIds: ['cut'],
   customFinishingTags: ['Bundle'], proof: 'Hard Proof', totalCost: 999,
 };
+
+test('print square footage includes all copies and bleed on each edge', () => {
+  assert.equal(printSquareFeet(input), 10.5);
+  assert.equal(printSquareFeet({ ...input, width: 24, height: 36, bleed: '', quantity: 3 }), 18);
+  assert.equal(printSquareFeet({ ...input, width: 1, height: 1, bleed: 0, quantity: 1 }), 1 / 144);
+});
+
+test('orders and tickets show the same rounded area, including very small prints', () => {
+  assert.equal(formatPrintSquareFeet(input), '10.50');
+  assert.equal(formatPrintSquareFeet({ ...input, width: 1, height: 1, bleed: 0, quantity: 1 }), '<0.01');
+  assert.equal(formatPrintSquareFeet({ ...input, type: 'service' }), '—');
+  assert.equal(formatPrintSquareFeet({ ...input, width: '' }), '—');
+});
+
+test('only print items with usable dimensions and quantity have square footage', () => {
+  for (const change of [
+    { type: 'service' }, { type: 'fulfillment' }, { width: '' }, { height: 0 },
+    { quantity: 0 }, { bleed: -1 }, { width: Infinity },
+  ]) assert.equal(printSquareFeet({ ...input, ...change }), null);
+});
 
 test('standalone quote uses the line item engine, preserving production choices and the rounded total', () => {
   const { item, estimate, order, totals, pricePerItem, pricePerSquareFoot } = quotePrintItem(input, config, 90);

@@ -30,13 +30,31 @@ export function quotePrintItem(input, config, laborRatePerHour, markup = 0) {
   return { estimate, item: line, order, totals, pricePerItem, pricePerSquareFoot };
 }
 
-export function estimatePrintItem(item, config, laborRatePerHour = 75) {
+function printArea(item) {
   const width = Number(item.width || 0);
   const height = Number(item.height || 0);
   const bleed = Number(item.bleed || 0);
   const qty = Math.max(1, Number(item.quantity || 1));
   const areaEach = Math.max(0, (width + bleed * 2) * (height + bleed * 2));
-  const totalArea = areaEach * qty;
+  return { areaEach, qty, totalArea: areaEach * qty };
+}
+
+export function printSquareFeet(item) {
+  if (item.type !== 'print' || !(item.width > 0 && item.height > 0 && item.quantity > 0) || item.bleed < 0) return null;
+  const { totalArea } = printArea(item);
+  return Number.isFinite(totalArea) ? totalArea / SQUARE_INCHES_PER_SQUARE_FOOT : null;
+}
+
+const areaFormat = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export function formatPrintSquareFeet(item) {
+  const area = printSquareFeet(item);
+  if (area === null) return '—';
+  return area < 0.01 ? '<0.01' : areaFormat.format(area);
+}
+
+export function estimatePrintItem(item, config, laborRatePerHour = 75) {
+  const { areaEach, qty, totalArea } = printArea(item);
 
   const selectedIds = [
     item.pressId, item.printModeId, item.printQualityId, item.cutterId,

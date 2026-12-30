@@ -17,6 +17,7 @@
     "geotiff": "^3.0.5",
     "papaparse": "^5.7.1",
     "pdfjs-dist": "^6.5.438",
+    "qrcode.react": "^4.2.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   }

@@ -76,11 +76,26 @@
 
 .cover-due {
     flex: none;
+    margin-left: auto;
     text-align: right
 }
 
 .cover-due strong {
     font-size: 17pt
+}
+
+.cover-status-link {
+    flex: none;
+    text-align: center;
+    text-decoration: none;
+    font-size: 8.5pt;
+    font-weight: 700;
+    color: #111
+}
+
+.cover-status-link svg {
+    display: block;
+    margin: 0 auto
 }
 
 .ticket h2 {

@@ -3,6 +3,10 @@ export const ORDER_STATUSES = [
   'shipped', 'cancelled', 'on hold', 'closed'
 ];
 
+export const QUICK_ORDER_STATUSES = ORDER_STATUSES.filter(status =>
+  !['cancelled', 'on hold', 'closed'].includes(status)
+);
+
 export const OPEN_ORDER_STATUSES = new Set(['open', 'pending', 'out on proof', 'prepress', 'production']);
 export const FINAL_ORDER_STATUSES = new Set(['shipped', 'cancelled', 'closed']);
 export const OPEN_LINE_ITEM_STATUSES = new Set(['open', 'in production']);

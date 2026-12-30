@@ -26,6 +26,13 @@ export function ticketUrl(id, condensed = false) {
   return `${base}print/order/?id=${encodeURIComponent(id)}${condensed ? '&layout=condensed' : ''}`;
 }
 
+export function quickStatusUrl(id, origin, site = import.meta.env?.SITE) {
+  // A phone scanning a ticket can't reach the print computer's localhost.
+  const local = ['localhost', '127.0.0.1', '[::1]', '0.0.0.0'].includes(new URL(origin).hostname);
+  const path = `${base}orders/status/?id=${encodeURIComponent(id)}`;
+  return new URL(path, local && site ? site : origin).href;
+}
+
 function orderChoice(order, action) {
   const { billing, shipping, clientReference1, clientReference2 } = order;
   const customer = billing?.company || billing?.contact || shipping?.company;

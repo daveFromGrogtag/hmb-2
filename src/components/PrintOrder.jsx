@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import AuthGate from './AuthGate';
 import TicketDocument from './TicketDocument';
 import CommandMenu from './CommandMenu';
-import { ticketUrl } from '../lib/commands';
+import { quickStatusUrl, ticketUrl } from '../lib/commands';
 import { getOrder, subscribeConfig, subscribeLineItems } from '../lib/data';
 
 function PrintPreview() {
@@ -47,7 +47,8 @@ function PrintPreview() {
         {printing ? 'Preparing…' : condensed ? 'Print Condensed Tickets' : 'Print Tickets'}
       </button>
     </div>
-    <TicketDocument order={order} items={items} config={config} condensed={condensed} />
+    <TicketDocument order={order} items={items} config={config} condensed={condensed}
+      statusUrl={quickStatusUrl(id, location.origin)} />
   </>;
 }
 
