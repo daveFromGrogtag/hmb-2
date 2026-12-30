@@ -482,6 +482,47 @@ th {
     white-space: nowrap
 }
 
+.order-actions {
+    display: flex;
+    gap: .3rem;
+    width: max-content
+}
+
+.order-actions .secondary {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    color: var(--link)
+}
+
+.order-actions .secondary:disabled {
+    cursor: wait;
+    opacity: .6
+}
+
+.order-actions .secondary:is(:hover, :focus-visible):not(:disabled) {
+    border-color: var(--link);
+    background: var(--surface)
+}
+
+.order-actions .secondary:is(:hover, :focus-visible)::after {
+    content: attr(aria-label);
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    bottom: calc(100% + .35rem);
+    padding: .3rem .55rem;
+    border-radius: .35rem;
+    background: var(--text);
+    color: var(--surface);
+    font-size: .8rem;
+    white-space: nowrap;
+    pointer-events: none
+}
+
 .link-button {
     background: none;
     border: 0;
@@ -644,6 +685,44 @@ fieldset {
     border-radius: 7px;
     margin: .8rem 0;
     padding: .8rem
+}
+
+.rate-converter,
+.rate-converter .form-grid > *,
+.rate-dimension label {
+    min-width: 0
+}
+
+.rate-basis,
+.rate-dimension,
+.rate-basis label {
+    display: flex;
+    align-items: center;
+    gap: .35rem
+}
+
+.rate-basis {
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: .75rem
+}
+
+.rate-basis label {
+    flex-direction: row;
+    cursor: pointer
+}
+
+.rate-dimension {
+    align-items: flex-end;
+    font-size: .88rem
+}
+
+.rate-dimension label {
+    flex: 1
+}
+
+.rate-area {
+    margin-bottom: .75rem
 }
 
 .rate-converter .actions {

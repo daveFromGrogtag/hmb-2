@@ -2,49 +2,93 @@ import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
 import { CONFIG_LABELS, CONFIG_TYPES, SQUARE_INCHES_PER_SQUARE_FOOT } from '../lib/constants';
 import { deleteConfigOption, getShopSettings, saveConfigOption, saveShopSettings, subscribeConfig } from '../lib/data';
+import { materialArea, ratesPerSquareInch } from '../lib/productionRates';
 
 const empty = type => ({ type, name: '', description: '', costPerSquareInch: 0, timePerSquareInch: 0, pressIds: [] });
 const rateFormat = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 10 });
 
-function perSquareInch(value) {
-  return value === '' || !Number.isFinite(Number(value)) ? null : Number(value) / SQUARE_INCHES_PER_SQUARE_FOOT;
+function converterDefaults(basis) {
+  return {
+    basis, length: '', lengthUnit: basis === 'Roll' ? 'ft' : 'in',
+    width: '', widthUnit: 'in', cost: '', minutes: '',
+  };
 }
 
-function SquareFootRateConverter({ onApply }) {
-  const [cost, setCost] = useState('');
-  const [minutes, setMinutes] = useState('');
-  const costPerSquareInch = perSquareInch(cost);
-  const timePerSquareInch = perSquareInch(minutes);
-  const canApply = costPerSquareInch !== null || timePerSquareInch !== null;
+function DimensionField({ label, name, values, onChange }) {
+  const unit = name + 'Unit';
+  return (
+    <div className="rate-dimension">
+      <label>{label}
+        <input type="number" name={name} min="0" step="any" value={values[name]} onChange={onChange} />
+      </label>
+      <select aria-label={label + ' unit'} name={unit} value={values[unit]} onChange={onChange}>
+        <option value="in">in</option>
+        <option value="ft">ft</option>
+      </select>
+    </div>
+  );
+}
 
-  function apply() {
-    const rates = {};
-    if (costPerSquareInch !== null) rates.costPerSquareInch = costPerSquareInch;
-    if (timePerSquareInch !== null) rates.timePerSquareInch = timePerSquareInch;
-    if (canApply) onApply(rates);
+function RateConverter({ isMaterial, onApply }) {
+  const [values, setValues] = useState(() => converterDefaults('Square foot'));
+  const { basis, length, width, cost, minutes } = values;
+  const bySize = basis !== 'Square foot';
+  const area = bySize ? materialArea(values) : SQUARE_INCHES_PER_SQUARE_FOOT;
+  const invalidSize = bySize && length !== '' && width !== '' && !area;
+  const rates = ratesPerSquareInch(area, cost, minutes);
+
+  function change(event) {
+    const { name, value } = event.target;
+    setValues(current => ({ ...current, [name]: value }));
   }
 
   function applyOnEnter(event) {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || event.target.type !== 'number') return;
     event.preventDefault();
-    apply();
+    if (rates) onApply(rates);
   }
 
   return (
-    <fieldset className="rate-converter">
-      <legend>Square Foot Rate Converter</legend>
+    <fieldset className="rate-converter" onKeyDown={applyOnEnter}>
+      <legend>{isMaterial ? 'Rate Converter' : 'Square Foot Rate Converter'}</legend>
+      {isMaterial && (
+        <div className="rate-basis">
+          {['Square foot', 'Roll', 'Sheet'].map(option => (
+            <label key={option}>
+              <input type="radio" name="rateBasis" checked={basis === option}
+                onChange={() => setValues(converterDefaults(option))} />
+              {option}
+            </label>
+          ))}
+        </div>
+      )}
+      {bySize && (
+        <>
+          <div className="form-grid">
+            <DimensionField label="Length" name="length" values={values} onChange={change} />
+            <DimensionField label="Width" name="width" values={values} onChange={change} />
+          </div>
+          <output className="block rate-area">
+            {invalidSize ? 'Enter a positive length and width.' : `${basis} area: ${area ? rateFormat.format(area) : '—'} in²`}
+          </output>
+        </>
+      )}
       <div className="form-grid">
         <div>
-          <label>Cost / square foot<input type="number" step="any" value={cost} onChange={event => setCost(event.target.value)} onKeyDown={applyOnEnter} /></label>
-          <output className="block">{costPerSquareInch === null ? '—' : rateFormat.format(costPerSquareInch)} $/in²</output>
+          <label>{bySize ? basis + ' price ($)' : 'Cost / square foot'}
+            <input type="number" name="cost" min="0" step="any" value={cost} onChange={change} />
+          </label>
+          <output className="block">{rates?.costPerSquareInch == null ? '—' : rateFormat.format(rates.costPerSquareInch)} $/in²</output>
         </div>
         <div>
-          <label>Minutes / square foot<input type="number" step="any" value={minutes} onChange={event => setMinutes(event.target.value)} onKeyDown={applyOnEnter} /></label>
-          <output className="block">{timePerSquareInch === null ? '—' : rateFormat.format(timePerSquareInch)} min/in²</output>
+          <label>{bySize ? 'Minutes per ' + basis.toLowerCase() : 'Minutes / square foot'}
+            <input type="number" name="minutes" min="0" step="any" value={minutes} onChange={change} />
+          </label>
+          <output className="block">{rates?.timePerSquareInch == null ? '—' : rateFormat.format(rates.timePerSquareInch)} min/in²</output>
         </div>
       </div>
       <div className="actions">
-        <button type="button" className="secondary" disabled={!canApply} onClick={apply}>Use Converted Rates</button>
+        <button type="button" className="secondary" disabled={!rates} onClick={() => onApply(rates)}>Use Converted Rates</button>
       </div>
     </fieldset>
   );
@@ -54,6 +98,7 @@ export default function Settings() {
   const [config, setConfig] = useState([]);
   const [type, setType] = useState('press');
   const [edit, setEdit] = useState(null);
+  const [newOptionKey, setNewOptionKey] = useState(0);
   const [draft, setDraft] = useState(empty('press'));
   const [labor, setLabor] = useState(75);
 
@@ -69,6 +114,7 @@ export default function Settings() {
 
   function reset(nextType = type) {
     setEdit(null);
+    setNewOptionKey(key => key + 1);
     setDraft(empty(nextType));
   }
 
@@ -137,7 +183,11 @@ export default function Settings() {
             <label>Cost / square inch<input type="number" step="any" value={draft.costPerSquareInch} onChange={event => updateDraft({ costPerSquareInch: event.target.value })} /></label>
             <label>Minutes / square inch<input type="number" step="any" value={draft.timePerSquareInch} onChange={event => updateDraft({ timePerSquareInch: event.target.value })} /></label>
           </div>
-          <SquareFootRateConverter onApply={updateDraft} />
+          <RateConverter
+            key={edit ?? newOptionKey}
+            isMaterial={type === 'substrate' || type === 'laminate'}
+            onApply={updateDraft}
+          />
           {['printMode', 'printQuality'].includes(type) && (
             <fieldset>
               <legend>Compatible Presses</legend>

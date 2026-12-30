@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Layout from './Layout';
+import OrderActionIcon from './OrderActionIcon';
 import OrderDueDate, { useLocalDay } from './OrderDueDate';
 import TicketLinks from './TicketLinks';
 import { duplicateOrder, getOrderLineItemCount, saveOrder, subscribeOrders } from '../lib/data';
@@ -122,17 +123,22 @@ export default function OrderList() {
                   {ORDER_STATUSES.map(status => <option key={status}>{status}</option>)}
                 </select>
               </td>
-              <td className="row-actions">
-                <a className="button secondary small" href={`${base}orders/edit/?id=${encodeURIComponent(order.id)}`}>Edit</a>{' '}
-                <TicketLinks orderId={order.id} small />{' '}
-                <button
-                  type="button"
-                  className="secondary small"
-                  disabled={duplicatingOrderId !== null}
-                  onClick={() => duplicateFromList(order)}
-                >
-                  {duplicatingOrderId === order.id ? 'Duplicating…' : 'Duplicate'}
-                </button>
+              <td>
+                <div className="order-actions" role="group" aria-label={`Actions for order ${order.orderNumber}`}>
+                  <a className="button secondary" aria-label="Edit" href={`${base}orders/edit/?id=${encodeURIComponent(order.id)}`}>
+                    <OrderActionIcon name="edit" />
+                  </a>
+                  <TicketLinks orderId={order.id} icons />
+                  <button
+                    type="button"
+                    className="secondary"
+                    aria-label={duplicatingOrderId === order.id ? 'Duplicating…' : 'Duplicate'}
+                    disabled={duplicatingOrderId !== null}
+                    onClick={() => duplicateFromList(order)}
+                  >
+                    <OrderActionIcon name={duplicatingOrderId === order.id ? 'pending' : 'duplicate'} />
+                  </button>
+                </div>
               </td>
             </tr>
           ))}

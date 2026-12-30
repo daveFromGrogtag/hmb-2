@@ -151,6 +151,8 @@ Use the Production Setup screen after logging in. Suggested initial entries:
 
 Associate Print Modes and Print Qualities with compatible presses using their checkboxes.
 
+For **Substrates** and **Laminates**, select **Roll** or **Sheet** in the rate converter. Enter the length and width in inches or feet, then the price and total minutes for one roll or sheet. **Use Converted Rates** fills in the cost and minutes per square inch. Leave either total blank to keep its existing rate. **Save** stores the rates only.
+
 ## Quoting a print item
 
 Open **Estimator** in the sidebar. Enter the dimensions, bleed and quantity, then choose production options. The base cost uses the same calculation and shop labor rate as **Estimate Price** in the line item editor. Enter **Markup %** to see the markup amount and updated total, unit price and price per square foot. A blank percentage means 0%. Prices exclude discounts, tax and shipping.
