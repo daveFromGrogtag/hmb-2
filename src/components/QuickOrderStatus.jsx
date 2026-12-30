@@ -20,7 +20,8 @@ function StatusPanel({ id }) {
   }, () => setLoadError(true)), [id]);
 
   if (loadError) return <p role="alert">Unable to load the order. Refresh to try again.</p>;
-  if (order === undefined || (!order && offline)) return <p role="status">Loading order…</p>;
+  if (order === undefined) return <p role="status">Loading order…</p>;
+  if (!order && offline) return <p role="status">Waiting for a connection to load this order…</p>;
   if (!order) return <p role="alert">Order not found.</p>;
 
   const customer = order.billing?.company || order.billing?.contact || order.shipping?.company;

@@ -182,6 +182,12 @@ npm install
 npm run dev
 ```
 
+## Updating order status by phone
+
+Scan the QR code on a full or condensed ticket cover sheet. Sign in with an authorized shop account. The page shows the order number, job, customer, due date and current status. Tap **Open**, **Pending**, **Out on proof**, **Prepress**, **Production** or **Shipped** to save immediately. **Edit order** opens the full editor, including the other statuses.
+
+The QR code links to `orders/status/?id=...` under the app's base path. It uses the host where you print the ticket. When printing from localhost, it uses the deployed site configured in `astro.config.mjs` so the phone can reach it.
+
 ## GitHub Pages
 
 Astro GitHub Pages project sites normally need `site` and `base` in `astro.config.mjs`.

@@ -1,11 +1,27 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { filterCommands, orderCommands, pages, ticketUrl } from '../src/lib/commands.js';
+import { filterCommands, orderCommands, pages, quickStatusUrl, ticketUrl } from '../src/lib/commands.js';
+import { QUICK_ORDER_STATUSES } from '../src/lib/constants.js';
 
 const first = { id: 'a', orderNumber: 123, billing: { company: 'North Shop' }, status: 'production' };
 const second = {
   id: 'b&2', orderNumber: 124, billing: { contact: 'Robin' }, clientReference1: 'PO 47', status: 'open',
 };
+
+test('quick status offers the six shop floor actions including shipped', () => {
+  assert.deepEqual(QUICK_ORDER_STATUSES, ['open', 'pending', 'out on proof', 'prepress', 'production', 'shipped']);
+});
+
+test('ticket status links preserve order IDs and use a phone-accessible host', () => {
+  const site = 'https://shop.example';
+  const id = 'order #2+a&b';
+  const url = new URL(quickStatusUrl(id, site));
+  assert.equal(url.pathname, '/orders/status/');
+  assert.equal(url.searchParams.get('id'), id);
+  assert.equal(quickStatusUrl(id, 'http://localhost:4321', site), url.href);
+  assert.equal(quickStatusUrl(id, 'http://127.0.0.1:4321', site), url.href);
+  assert.equal(quickStatusUrl(second.id, 'http://192.168.1.2:4321', site), 'http://192.168.1.2:4321/orders/status/?id=b%262');
+});
 
 test('page commands support partial and multi-word queries without changing their sidebar order', () => {
   assert.deepEqual(filterCommands(pages, '  '), pages);
